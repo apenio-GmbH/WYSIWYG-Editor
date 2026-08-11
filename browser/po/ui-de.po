@@ -11815,6 +11815,14 @@ msgstr ""
 "translate=\"true\">2</a> <a id=\"slide-3-indicator\" href=\"#slide-3\" data-"
 "translate=\"true\">3</a>"
 
+#. UNO command .uno:ShowBoundaries ContextLabel (toolbar button label)
+msgid "Boundaries"
+msgstr "Begrenzungen"
+
+#. UNO command .uno:InsertPagebreak Label (menu/toolbar label)
+msgid "~Page Break"
+msgstr "~Seitenumbruch"
+
 #~ msgid "Open Options from the File tab of a document"
 #~ msgstr "Öffnen Sie „Optionen“ auf der Registerkarte „Datei“ eines Dokuments"
 
