@@ -10590,10 +10590,11 @@ msgid ""
 "administrator. For more info on proxy configuration please checkout https://"
 "sdk.collaboraonline.com/docs/installation/Proxy_settings.html"
 msgstr ""
-"சாக்கெட் இணைப்பு அல்லது சாக்கெட் இணைப்பை நிறுவுவதில் தோல்வி எதிர்பாராத விதமாக மூடப்பட்டது. "
-"தலைகீழ் பதிலாள் தவறாக கட்டமைக்கப்படலாம், தயவுசெய்து நிர்வாகியை தொடர்பு கொள்ளவும். பதிலாள் "
-"உள்ளமைவு பற்றிய கூடுதல் தகவலுக்கு, தயவுசெய்து https://sdk.collaboraonline.com/"
-"docs/installation/proxy_settings.html ஐப் பாருங்கள்"
+"சாக்கெட் இணைப்பு அல்லது சாக்கெட் இணைப்பை நிறுவுவதில் தோல்வி எதிர்பாராத விதமா"
+"க மூடப்பட்டது. தலைகீழ் பதிலாள் தவறாக கட்டமைக்கப்படலாம், தயவுசெய்து நிர்வாகியை"
+" தொடர்பு கொள்ளவும். பதிலாள் உள்ளமைவு பற்றிய கூடுதல் தகவலுக்கு, தயவுசெய்து "
+"https://github.com/apenio-marasmus/Apenio-Officedocs/installation/proxy_settings.html ஐப் "
+"பாருங்கள்"
 
 #: src/errormessages.ts:79
 msgid ""
@@ -11445,7 +11446,7 @@ msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
 #, fuzzy
-msgid "Collabora Office Welcome"
+msgid "WYSIWYG-Editor Welcome"
 msgstr "ஆன்லைனில் வரவேற்பு"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
@@ -11458,53 +11459,27 @@ msgstr ""
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
-"Enjoy the latest developments in online productivity, free for you to use, "
-"to explore and to use with others in the browser. Various <a "
-"target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.com/"
-"solutions/collabora-office-android-ios/\">apps</a> are also available for "
-"mobile."
+"Enjoy the latest developments in online productivity, free for you to use, to explore and to use with others in the browser. Various <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">apps</a> are also available for mobile."
 msgstr ""
-"நிகழ்நிலை உற்பத்தித்திறனில் அண்மைக் கால மேம்பாடுகளைப் பயன்படுத்தி மகிழுங்கள், உலாவியில் நீங்கள் "
-"பயன்படுத்தவும், ஆராயவும், மற்றவர்களுடன் பயன்படுத்தவும் இலவசம். மொபைலுக்காக பல்வேறு <a "
-"target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.com/"
-"solutions/collabora-office-android-ios/\">பயன்பாடுகள்</a> கிடைக்கின்றன."
+"நிகழ்நிலை உற்பத்தித்திறனில் அண்மைக் கால மேம்பாடுகளைப் பயன்படுத்தி மகிழுங்கள், உலாவியில் நீங்கள் பயன்படுத்தவும், ஆராயவும், மற்றவர்களுடன் பயன்படுத்தவும் இலவசம். மொபைலுக்காக பல்வேறு <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">பயன்பாடுகள்</a> கிடைக்கின்றன."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:30-7
 #, fuzzy
 msgid ""
-"Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
-"learn all about the latest {productname}, aimed at home users and small "
-"teams."
+"Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor/releases\">release notes</a> and learn all about the latest {productname}, aimed at home users and small teams."
 msgstr ""
-"<a target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.com/"
-"code-26-04-release-notes/\">வெளியீட்டுக் குறிப்புகளைச்</a> சரிபார்த்து, வீட்டுப் "
-"பயனர்களையும் சிறிய குழுக்களையும் இலக்காகக் கொண்ட அண்மைக் கால Collabora நிகழ்நிலை "
-"டெவலப்மென்ட் பதிப்பைப் பற்றி அனைத்தையும் அறியவும்."
+"<a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor/releases\">வெளியீட்டுக் குறிப்புகளைச்</a> சரிபார்த்து, வீட்டுப் பயனர்களையும் சிறிய குழுக்களையும் இலக்காகக் கொண்ட அண்மைக் கால Collabora நிகழ்நிலை டெவலப்மென்ட் பதிப்பைப் பற்றி அனைத்தையும் அறியவும்."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:35-7
-msgid "www.collaboraoffice.org"
+msgid "github.com/apenio-GmbH/WYSIWYG-Editor"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:36-7
 #, fuzzy
 msgid ""
-"Are you interested in contributing but don't know where to start? Head over "
-"to the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.org/post/build-code/\">step-by-step instructions</a> "
-"and build {productname}. You can also help out with <a target=\"_blank\" "
-"rel=\"noopener\" href=\"https://www.collaboraoffice.org/post/translate/"
-"\">translations</a> or by <a target=\"_blank\" rel=\"noopener\" "
-"href=\"https://www.collaboraoffice.org/post/filebugs/\">filing a bug "
-"report</a>."
+"Are you interested in contributing but don't know where to start? Head over to the <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">step-by-step instructions</a> and build {productname}. You can also help out with <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">translations</a> or by <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor/issues\">filing a bug report</a>."
 msgstr ""
-"நீங்கள் பங்களிக்க ஆர்வமாக உள்ளீர்களா, ஆனால் எங்கு தொடங்குவது என்று தெரியவில்லையா? <a "
-"target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.org/"
-"post/build-code/\">படிப்படியான வழிமுறைகளுக்கு</a> சென்று புதிதாக குறியீடு ஐ "
-"உருவாக்கவும். நீங்கள் <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.org/post/translate/\">மொழிபெயர்ப்புகள்</a> அல்லது <a "
-"target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.org> "
-"இன் அத்தியாவசியப் படிகள்</a> மூலம் உதவலாம். அதை எவ்வாறு இனப்பெருக்கம் செய்வது."
+"நீங்கள் பங்களிக்க ஆர்வமாக உள்ளீர்களா, ஆனால் எங்கு தொடங்குவது என்று தெரியவில்லையா? <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">படிப்படியான வழிமுறைகளுக்கு</a> சென்று புதிதாக குறியீடு ஐ உருவாக்கவும். நீங்கள் <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-marasmus/Apenio-Officepost/translate/\">மொழிபெயர்ப்புகள்</a> அல்லது <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor> இன் அத்தியாவசியப் படிகள்</a> மூலம் உதவலாம். அதை எவ்வாறு இனப்பெருக்கம் செய்வது."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div:41-5
 msgid ""

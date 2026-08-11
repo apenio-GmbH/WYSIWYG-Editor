@@ -8991,8 +8991,7 @@ msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Lainausten linkin poistaminen estää Collabora Onlinea päivittämästä tämän "
-"asiakirjan viittauksia ja bibliografiaa."
+"Lainausten linkin poistaminen estää WYSIWYG-Editora päivittämästä tämän asiakirjan viittauksia ja bibliografiaa."
 
 #: src/control/HRuler.ts:326
 #, fuzzy
@@ -10578,8 +10577,8 @@ msgstr ""
 "Socket-yhteyden muodostaminen epäonnistui tai socket suljettiin odottamatta. "
 "Käänteinen välityspalvelin saattaa olla määritetty väärin, ota yhteyttä "
 "järjestelmänvalvojaan. Lisätietoja välityspalvelimen määrityksestä on "
-"osoitteessa https://sdk.collaboraonline.com/docs/installation/"
-"Proxy_settings.html"
+"osoitteessa https://github.com/apenio-marasmus/Apenio-Officedocs/installation/Proxy_settings."
+"html"
 
 #: src/errormessages.ts:79
 msgid ""
@@ -11437,8 +11436,8 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-msgid "Collabora Office Welcome"
-msgstr "Collabora Office Tervetuloa"
+msgid "WYSIWYG-Editor Welcome"
+msgstr "WYSIWYG-Editor Tervetuloa"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {productname}"
@@ -11451,52 +11450,27 @@ msgstr ""
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 #, fuzzy
 msgid ""
-"Enjoy the latest developments in online productivity, free for you to use, "
-"to explore and to use with others in the browser. Various <a "
-"target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.com/"
-"solutions/collabora-office-android-ios/\">apps</a> are also available for "
-"mobile."
+"Enjoy the latest developments in online productivity, free for you to use, to explore and to use with others in the browser. Various <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">apps</a> are also available for mobile."
 msgstr ""
-"Nauti verkossa-tuottavuuden uusimmasta kehityksestä, jota voit käyttää, "
-"tutkia ja käyttää muiden kanssa selaimessa ilmaiseksi. Erilaisia <a "
-"target=\"_blank\" href=\"https://www.collaboraoffice.com/solutions/collabora-"
-"office-android-ios/\">sovelluksia</a> on myös saatavilla mobiililaitteille."
+"Nauti verkossa-tuottavuuden uusimmasta kehityksestä, jota voit käyttää, tutkia ja käyttää muiden kanssa selaimessa ilmaiseksi. Erilaisia <a target=\"_blank\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">sovelluksia</a> on myös saatavilla mobiililaitteille."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:30-7
 #, fuzzy
 msgid ""
-"Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
-"learn all about the latest {productname}, aimed at home users and small "
-"teams."
+"Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor/releases\">release notes</a> and learn all about the latest {productname}, aimed at home users and small teams."
 msgstr ""
-"Tarkista <a target=\"_blank\" href=\"https://www.collaboraoffice.com/code-26-"
-"04-release-notes/\">julkaisutiedot</a> ja lue kaikki: uusin Collabora Online "
-"Development Edition, tarkoitettu kotikäyttäjille ja pienille ryhmille."
+"Tarkista <a target=\"_blank\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor/releases\">julkaisutiedot</a> ja lue kaikki: uusin WYSIWYG-Editor, tarkoitettu kotikäyttäjille ja pienille ryhmille."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:35-7
-msgid "www.collaboraoffice.org"
+msgid "github.com/apenio-GmbH/WYSIWYG-Editor"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:36-7
 #, fuzzy
 msgid ""
-"Are you interested in contributing but don't know where to start? Head over "
-"to the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.org/post/build-code/\">step-by-step instructions</a> "
-"and build {productname}. You can also help out with <a target=\"_blank\" "
-"rel=\"noopener\" href=\"https://www.collaboraoffice.org/post/translate/"
-"\">translations</a> or by <a target=\"_blank\" rel=\"noopener\" "
-"href=\"https://www.collaboraoffice.org/post/filebugs/\">filing a bug "
-"report</a>."
+"Are you interested in contributing but don't know where to start? Head over to the <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">step-by-step instructions</a> and build {productname}. You can also help out with <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">translations</a> or by <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor/issues\">filing a bug report</a>."
 msgstr ""
-"Oletko kiinnostunut osallistumaan, mutta et tiedä mistä aloittaa? Siirry <a "
-"target=\"_blank\" href=\"https://www.collaboraonline.org/post/build-code/\">"
-"vaiheittaisiin ohjeisiin</a> ja luo CODE tyhjästä. Voit myös auttaa <a "
-"target=\"_blank\" href=\"https://www.collaboraonline.org/post/translate/\">"
-"käännöksissä</a> tai <a target=\"_blank\" href=\"https ://"
-"collaboraonline.github.io/post/filebugs/\">vikailmoituksen tekeminen</a>, "
-"jossa on kaikki olennaiset vaiheet sen toistamiseksi."
+"Oletko kiinnostunut osallistumaan, mutta et tiedä mistä aloittaa? Siirry <a target=\"_blank\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">vaiheittaisiin ohjeisiin</a> ja luo CODE tyhjästä. Voit myös auttaa <a target=\"_blank\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">käännöksissä</a> tai <a target=\"_blank\" href=\"https ://collaboraonline.github.io/post/filebugs/\">vikailmoituksen tekeminen</a>, jossa on kaikki olennaiset vaiheet sen toistamiseksi."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div:41-5
 msgid ""

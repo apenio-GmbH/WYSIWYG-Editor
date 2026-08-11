@@ -11419,8 +11419,8 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-msgid "Collabora Office Welcome"
-msgstr "Dámoslle a benvida a Collabora Office"
+msgid "WYSIWYG-Editor Welcome"
+msgstr "Dámoslle a benvida a WYSIWYG-Editor"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {productname}"
@@ -11432,55 +11432,27 @@ msgstr ""
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
-"Enjoy the latest developments in online productivity, free for you to use, "
-"to explore and to use with others in the browser. Various <a "
-"target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.com/"
-"solutions/collabora-office-android-ios/\">apps</a> are also available for "
-"mobile."
+"Enjoy the latest developments in online productivity, free for you to use, to explore and to use with others in the browser. Various <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">apps</a> are also available for mobile."
 msgstr ""
-"Goce das últimas novidades en produtividade en liña, pode empregalas de "
-"xeito libre e de balde, examinar e compartir con outras persoas no "
-"navegador. Tamén están dispoñíbeis varias <a target=\"_blank\" "
-"rel=\"noopener\" href=\"https://www.collaboraoffice.com/solutions/collabora-"
-"office-android-ios/\">aplicacións</a> para dispositivos móbiles."
+"Goce das últimas novidades en produtividade en liña, pode empregalas de xeito libre e de balde, examinar e compartir con outras persoas no navegador. Tamén están dispoñíbeis varias <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">aplicacións</a> para dispositivos móbiles."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:30-7
 #, fuzzy
 msgid ""
-"Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
-"learn all about the latest {productname}, aimed at home users and small "
-"teams."
+"Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor/releases\">release notes</a> and learn all about the latest {productname}, aimed at home users and small teams."
 msgstr ""
-"Consulte as <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.com/code-26-04-release-notes/\">notas de publicación</a> "
-"e saiba todo sobre a última edición de desenvolvemento de Collabora Office, "
-"dirixida a usuarios domésticos e equipos pequenos."
+"Consulte as <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor/releases\">notas de publicación</a> e saiba todo sobre a última edición de desenvolvemento de WYSIWYG-Editor, dirixida a usuarios domésticos e equipos pequenos."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:35-7
-msgid "www.collaboraoffice.org"
+msgid "github.com/apenio-GmbH/WYSIWYG-Editor"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:36-7
 #, fuzzy
 msgid ""
-"Are you interested in contributing but don't know where to start? Head over "
-"to the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.org/post/build-code/\">step-by-step instructions</a> "
-"and build {productname}. You can also help out with <a target=\"_blank\" "
-"rel=\"noopener\" href=\"https://www.collaboraoffice.org/post/translate/"
-"\">translations</a> or by <a target=\"_blank\" rel=\"noopener\" "
-"href=\"https://www.collaboraoffice.org/post/filebugs/\">filing a bug "
-"report</a>."
+"Are you interested in contributing but don't know where to start? Head over to the <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">step-by-step instructions</a> and build {productname}. You can also help out with <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">translations</a> or by <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor/issues\">filing a bug report</a>."
 msgstr ""
-"Está interesado en colaborar mais non sabe por onde comezar? Diríxase as <a "
-"target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraonline.org/"
-"post/build-code/\">instruccións paso a paso</a> e cree CÓDIGO desde cero. "
-"Tamén pode axudar coas <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraonline.org/post/translate/\">traducións</a> ou <a "
-"target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraonline.org/"
-"post/filebugs/\">presentando un informe de erro</a> con todos os pasos "
-"necesarios para poder reproducilo."
+"Está interesado en colaborar mais non sabe por onde comezar? Diríxase as <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">instruccións paso a paso</a> e cree CÓDIGO desde cero. Tamén pode axudar coas <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">traducións</a> ou <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor/issues\">presentando un informe de erro</a> con todos os pasos necesarios para poder reproducilo."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div:41-5
 msgid ""

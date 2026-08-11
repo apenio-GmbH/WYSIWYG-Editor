@@ -10650,7 +10650,7 @@ msgstr ""
 "No se pudo establecer la conexión con el socket o la conexión con el socket "
 "se cerró inesperadamente. El proxy inverso puede estar mal configurado; "
 "póngase en contacto con el personal de sistemas. Para más información sobre "
-"la configuración del proxy, consulte https://sdk.collaboraonline.com/docs/"
+"la configuración del proxy, consulte https://github.com/apenio-marasmus/Apenio-Officedocs/"
 "installation/Proxy_settings.html"
 
 #: src/errormessages.ts:79
@@ -11516,7 +11516,7 @@ msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
 #, fuzzy
-msgid "Collabora Office Welcome"
+msgid "WYSIWYG-Editor Welcome"
 msgstr "Bienvenida de Collabora Online"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
@@ -11529,53 +11529,32 @@ msgstr ""
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
-"Enjoy the latest developments in online productivity, free for you to use, "
-"to explore and to use with others in the browser. Various <a "
-"target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.com/"
-"solutions/collabora-office-android-ios/\">apps</a> are also available for "
-"mobile."
+"Enjoy the latest developments in online productivity, free for you to use, to explore and to use with others in the browser. Various <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">apps</a> are also available for mobile."
 msgstr ""
-"Aproveche los avances más recientes en productividad en línea, sin ningún "
-"costo para utilizar, y con la posibilidad de explorar y compartir, todo a "
-"través del navegador. Además, existen <a target=\"_blank\" rel=\"noopener\" "
-"href=\"https://www.collaboraoffice.com/solutions/collabora-office-android-"
-"ios/\">aplicaciones</a> también disponibles para dispositivos móviles."
+"Aproveche los avances más recientes en productividad en línea, sin ningún costo para utilizar, y con la posibilidad de explorar y compartir, todo a través del navegador. Además, existen <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">aplicaciones</a> también disponibles para dispositivos móviles."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:30-7
 #, fuzzy
 msgid ""
-"Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
-"learn all about the latest {productname}, aimed at home users and small "
-"teams."
+"Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor/releases\">release notes</a> and learn all about the latest {productname}, aimed at home users and small teams."
 msgstr ""
-"Revise las <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.com/code-26-04-release-notes/\">novedades de la versión</"
-"a> y conozca todo sobre la última Collabora Office, edición de desarrollo, "
-"destinada a usuarios particulares y equipos de trabajo pequeños."
+"Revise las <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor/releases\">novedades de la versión</a> y conozca todo sobre la última WYSIWYG-Editor, edición de desarrollo, destinada a usuarios particulares y equipos de trabajo pequeños."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:35-7
-msgid "www.collaboraoffice.org"
+msgid "github.com/apenio-GmbH/WYSIWYG-Editor"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:36-7
 #, fuzzy
 msgid ""
-"Are you interested in contributing but don't know where to start? Head over "
-"to the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.org/post/build-code/\">step-by-step instructions</a> "
-"and build {productname}. You can also help out with <a target=\"_blank\" "
-"rel=\"noopener\" href=\"https://www.collaboraoffice.org/post/translate/"
-"\">translations</a> or by <a target=\"_blank\" rel=\"noopener\" "
-"href=\"https://www.collaboraoffice.org/post/filebugs/\">filing a bug "
-"report</a>."
+"Are you interested in contributing but don't know where to start? Head over to the <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">step-by-step instructions</a> and build {productname}. You can also help out with <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">translations</a> or by <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor/issues\">filing a bug report</a>."
 msgstr ""
-"¿Quiere contribuir pero no sabe por dónde empezar? Consulte las <a "
-"target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.org/"
-"post/build-code/\">instrucciones paso a paso</a> y compile CODE desde "
-"inicio. También puede ayudar con las <a target=\"_blank\" rel=\"noopener\" "
-"href=\"https://www.collaboraoffice.org/post/translate/\">traducciones</a> o "
-"<a target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.org/"
+"¿Quiere contribuir pero no sabe por dónde empezar? Consulte las <a target="
+"\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-marasmus/Apenio-Officepost/"
+"build-code/\">instrucciones paso a paso</a> y compile CODE desde inicio. "
+"También puede ayudar con las <a target=\"_blank\" rel=\"noopener\" href="
+"\"https://github.com/apenio-marasmus/Apenio-Officepost/translate/\">traducciones</a> o <a "
+"target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-marasmus/Apenio-Office"
 "post/filebugs/\">enviando informes de defectos</a> que incluyan todos los "
 "pasos esenciales para reproducirlos."
 

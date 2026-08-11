@@ -10600,7 +10600,7 @@ msgstr ""
 "Ezin izan da socket konexioa ezarri edo socket konexioa itxi da ustekabean. "
 "Baliteke alderantzizko proxya gaizki konfiguratuta egotea, mesedez jarri "
 "administratzailearekin harremanetan. Proxyaren konfigurazioari buruzko "
-"informazio gehiago lortzeko, begiratu https://sdk.collaboraonline.com/docs/"
+"informazio gehiago lortzeko, begiratu https://github.com/apenio-marasmus/Apenio-Officedocs/"
 "installation/Proxy_settings.html"
 
 #: src/errormessages.ts:79
@@ -11454,8 +11454,8 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-msgid "Collabora Office Welcome"
-msgstr "Collabora Office-ren ongi etorria"
+msgid "WYSIWYG-Editor Welcome"
+msgstr "WYSIWYG-Editor-ren ongi etorria"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {productname}"
@@ -11468,53 +11468,27 @@ msgstr ""
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 #, fuzzy
 msgid ""
-"Enjoy the latest developments in online productivity, free for you to use, "
-"to explore and to use with others in the browser. Various <a "
-"target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.com/"
-"solutions/collabora-office-android-ios/\">apps</a> are also available for "
-"mobile."
+"Enjoy the latest developments in online productivity, free for you to use, to explore and to use with others in the browser. Various <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">apps</a> are also available for mobile."
 msgstr ""
-"Gozatu sareko produktibitatearen azken aurrerapenak, doan erabili, arakatu "
-"eta besteekin partekatu nabigatzailearen bidez. Gainera, mugikorrerako "
-"hainbat <a target=\"_blank\" href=\"https://www.collaboraoffice.com/"
-"solutions/collabora-office-android-ios/\">aplikazio</a> ere eskuragarri "
-"daude."
+"Gozatu sareko produktibitatearen azken aurrerapenak, doan erabili, arakatu eta besteekin partekatu nabigatzailearen bidez. Gainera, mugikorrerako hainbat <a target=\"_blank\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">aplikazio</a> ere eskuragarri daude."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:30-7
 #, fuzzy
 msgid ""
-"Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
-"learn all about the latest {productname}, aimed at home users and small "
-"teams."
+"Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor/releases\">release notes</a> and learn all about the latest {productname}, aimed at home users and small teams."
 msgstr ""
-"Begiratu <a target=\"_blank\" href=\"https://www.collaboraoffice.com/code-26-"
-"04-release-notes/\">argitalpen-oharrak</a> eta ikasi guztia azken Collabora "
-"Online Garapen Edizioaz, etxeko erabiltzaileei eta talde txikiei zuzenduta."
+"Begiratu <a target=\"_blank\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor/releases\">argitalpen-oharrak</a> eta ikasi guztia azken WYSIWYG-Editor Garapen Edizioaz, etxeko erabiltzaileei eta talde txikiei zuzenduta."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:35-7
-msgid "www.collaboraoffice.org"
+msgid "github.com/apenio-GmbH/WYSIWYG-Editor"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:36-7
 #, fuzzy
 msgid ""
-"Are you interested in contributing but don't know where to start? Head over "
-"to the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.org/post/build-code/\">step-by-step instructions</a> "
-"and build {productname}. You can also help out with <a target=\"_blank\" "
-"rel=\"noopener\" href=\"https://www.collaboraoffice.org/post/translate/"
-"\">translations</a> or by <a target=\"_blank\" rel=\"noopener\" "
-"href=\"https://www.collaboraoffice.org/post/filebugs/\">filing a bug "
-"report</a>."
+"Are you interested in contributing but don't know where to start? Head over to the <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">step-by-step instructions</a> and build {productname}. You can also help out with <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">translations</a> or by <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor/issues\">filing a bug report</a>."
 msgstr ""
-"Ekarpenak egin nahi dituzu baina ez dakizu nondik hasi? Joan <a "
-"target=\"_blank\" href=\"https://www.collaboraonline.org/post/build-code/\">"
-"urratsez urratseko argibideetara</a> eta sortu CODEa hutsetik. Halaber, <a "
-"target=\"_blank\" href=\"https://www.collaboraonline.org/post/translate/\">"
-"itzulpenetan</a> edo <a target=\"_blank\" href=\"https://"
-"collaboraonline.github.io/post/filebugs/\">erroreen txostenak bidaltzen</a> "
-"berauek erreproduzitzeko ezinbesteko pauso guztiekin."
+"Ekarpenak egin nahi dituzu baina ez dakizu nondik hasi? Joan <a target=\"_blank\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">urratsez urratseko argibideetara</a> eta sortu CODEa hutsetik. Halaber, <a target=\"_blank\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">itzulpenetan</a> edo <a target=\"_blank\" href=\"https://collaboraonline.github.io/post/filebugs/\">erroreen txostenak bidaltzen</a> berauek erreproduzitzeko ezinbesteko pauso guztiekin."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div:41-5
 msgid ""

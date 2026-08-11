@@ -3,7 +3,7 @@
 
 AC_PREREQ([2.63])
 
-AC_INIT([coolwsd], [26.04.7.1], [https://github.com/CollaboraOnline/online/issues], [coolwsd], [https://www.collaboraoffice.org/])
+AC_INIT([coolwsd], [26.04.7.1], [https://github.com/apenio-marasmus/Apenio-Office/issues], [coolwsd], [https://github.com/apenio-marasmus/Apenio-Office])
 LT_INIT([shared, disable-static, dlopen])
 
 AM_INIT_AUTOMAKE([1.10 foreign subdir-objects tar-pax -Wno-portability])
@@ -75,13 +75,13 @@ AC_SUBST([COOLWSD_VERSION_NANO])
 AC_SUBST([COOLWSD_VERSION_BUILD_ID])
 AC_SUBST([COOLWSD_VERSION])
 
-AC_DEFINE_UNQUOTED([COOLWSD_VERSION],[["$COOLWSD_VERSION"]],[Collabora Office WebSocket server version])
-AC_DEFINE_UNQUOTED([COOLWSD_VERSION_MAJOR],[$COOLWSD_VERSION_MAJOR],[Collabora Office major version, for compile-time checks])
+AC_DEFINE_UNQUOTED([COOLWSD_VERSION],[["$COOLWSD_VERSION"]],[Apenio Office WebSocket server version])
+AC_DEFINE_UNQUOTED([COOLWSD_VERSION_MAJOR],[$COOLWSD_VERSION_MAJOR],[Apenio Office major version, for compile-time checks])
 
 # The same as numbers, e.g. 26,4,7,0, for the version resource of the Windows app. Leading zeros go:
 # 08 is not a number in C.
 COOLWSD_FILEVERSION=`echo "$COOLWSD_VERSION_MAJOR.$COOLWSD_VERSION_MINOR.$COOLWSD_VERSION_MICRO.$COOLWSD_VERSION_NANO" | awk -F. '{printf "%d,%d,%d,%d", $1, $2, $3, $4}'`
-AC_DEFINE_UNQUOTED([COOLWSD_FILEVERSION],[$COOLWSD_FILEVERSION],[Collabora Office version as numbers, for the Windows version resource])
+AC_DEFINE_UNQUOTED([COOLWSD_FILEVERSION],[$COOLWSD_FILEVERSION],[Apenio Office version as numbers, for the Windows version resource])
 
 # try to add a git hash for a version if we're developing
 COOLWSD_VERSION_HASH="$COOLWSD_VERSION"
@@ -91,7 +91,7 @@ if test "z$git_hash" != "z"; then
 fi
 AC_SUBST([COOLWSD_VERSION_HASH])
 
-AC_DEFINE_UNQUOTED([COOLWSD_VERSION_HASH],[["$COOLWSD_VERSION_HASH"]],[Collabora Office git hash if present])
+AC_DEFINE_UNQUOTED([COOLWSD_VERSION_HASH],[["$COOLWSD_VERSION_HASH"]],[Apenio Office git hash if present])
 
 AC_CONFIG_SRCDIR([wsd/COOLWSD.cpp])
 
@@ -1278,7 +1278,7 @@ else
 fi
 AC_SUBST(APP_PACKAGE_NAME)
 
-APP_NAME="Collabora Office Development Edition"
+APP_NAME="WYSIWYG-Editor"
 if test -n "$with_app_name"; then
    APP_NAME="$with_app_name"
 fi
@@ -1309,7 +1309,7 @@ else
 fi
 AC_SUBST(VENDOR)
 
-INFO_URL='https://www.collaboraoffice.org/'
+INFO_URL='https://github.com/apenio-marasmus/Apenio-Office'
 if test -n "$with_info_url" -a "$with_info_url" != "no"; then
     INFO_URL="$with_info_url"
 fi

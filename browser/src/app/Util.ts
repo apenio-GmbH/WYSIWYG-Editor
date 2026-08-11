@@ -225,13 +225,13 @@ class Util {
 		const brandProductName = (window as any).brandProductName;
 		return typeof brandProductName === 'string' && brandProductName ?
 				brandProductName
-			:	'Collabora Office Development Edition (CODE)';
+			:	'WYSIWYG-Editor';
 	}
 
 	public static getProduct(): string {
 		let brandFAQURL =
 			typeof brandProductFAQURL !== 'undefined' ? brandProductFAQURL : (
-				'https://www.collaboraoffice.org/post/faq/'
+				'https://github.com/apenio-marasmus/Apenio-Office'
 			);
 		const customWindow = window as any;
 		if (customWindow.feedbackUrl && customWindow.buyProductUrl) {
