@@ -366,7 +366,7 @@ class Socket {
 						_('Oops, there is a problem connecting to {productname}: ').replace(
 							'{productname}',
 							typeof brandProductName !== 'undefined' ? brandProductName : (
-								'Collabora Online Development Edition (unbranded)'
+								'WYSIWYG-Editor'
 							),
 						) + e,
 					cmd: 'socket',
@@ -2237,7 +2237,7 @@ class Socket {
 					let msg = window.errorMessages.clusterconfiguration.replace(
 						'{productname}',
 						typeof brandProductName !== 'undefined' ? brandProductName : (
-							'Collabora Online Development Edition (unbranded)'
+							'WYSIWYG-Editor'
 						),
 					);
 					msg = msg.replace('{0}', window.expectedServerId);
@@ -3102,7 +3102,7 @@ class Socket {
 			textMsg = textMsg.replace(
 				'{productname}',
 				typeof brandProductName !== 'undefined' ? brandProductName : (
-					'Collabora Online Development Edition (unbranded)'
+					'WYSIWYG-Editor'
 				),
 			);
 			this._map.fire('infobar', {
