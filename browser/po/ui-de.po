@@ -755,11 +755,19 @@ msgstr "Anzeige"
 msgid "Show Boundaries"
 msgstr "Grenzen anzeigen"
 
+#. UNO command .uno:ShowBoundaries ContextLabel (toolbar button label)
+msgid "Boundaries"
+msgstr "Begrenzungen"
+
 #: admin/src/integrator/AdminIntegratorSettings.ts:854
 #: src/control/Control.BackstageView.ts:1262
 #: src/control/backstage/TemplatesView.tsx:182
 msgid "Drawing"
 msgstr "Zeichnung"
+
+#. UNO command .uno:InsertPagebreak Label (menu/toolbar label)
+msgid "~Page Break"
+msgstr "~Seitenumbruch"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:855
 #: src/control/Control.NotebookbarDraw.js:1284
