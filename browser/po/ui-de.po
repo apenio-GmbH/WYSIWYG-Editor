@@ -1172,12 +1172,12 @@ msgid ""
 "Upload a packaged extension as a .zip; its contents (manifest.json, ...) "
 "are unpacked on the server."
 msgstr ""
-"Laden Sie eine gepackte Erweiterung als ZIP-Datei hoch. Deren Inhalt "
-"(manifest.json ...) wird auf dem Server entpackt."
+"Eine als ZIP verpackte Erweiterung hochladen; ihr Inhalt (manifest.json, "
+"...) wird auf dem Server entpackt."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1786
 msgid "Upload Extension"
-msgstr "Upload-Erweiterung"
+msgstr "Erweiterung hochladen"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1793
 msgid "Security policies"
@@ -1545,7 +1545,7 @@ msgstr "z. B."
 #: admin/src/integrator/AdminIntegratorSettings.ts:4252
 #: admin/src/integrator/AdminIntegratorSettings.ts:4468
 msgid "Leave empty if your server does not require one"
-msgstr "Leer lassen, wenn Ihr Server keine benötigt"
+msgstr "Leer lassen, wenn Ihr Server keinen benötigt"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4087
 msgid ""
@@ -1614,7 +1614,7 @@ msgstr "Modelle zum Auswählen abrufen"
 msgid "API quota exceeded - check your plan and billing details"
 msgstr ""
 "API-Kontingent überschritten – überprüfen Sie Ihren Tarif und Ihre "
-"Abrechnungsdaten"
+"Abrechnungsdetails"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4877
 msgid "Could not fetch models (HTTP {0}). Check the provider URL and API key."
@@ -2118,7 +2118,7 @@ msgstr "Oben rechts"
 
 #: src/app/HandleGroups.ts:2118 src/app/HandleGroups.ts:2260
 msgid "Left"
-msgstr "Links"
+msgstr "Linksbündig"
 
 #: src/app/HandleGroups.ts:2119
 msgid "Center"
@@ -2126,7 +2126,7 @@ msgstr "Mitte"
 
 #: src/app/HandleGroups.ts:2120 src/app/HandleGroups.ts:2261
 msgid "Right"
-msgstr "Rechts"
+msgstr "Rechtsbündig"
 
 #: src/app/HandleGroups.ts:2121
 msgid "Bottom Left"
@@ -2639,11 +2639,11 @@ msgstr "Namensfeld"
 
 #: src/control/Control.AIChatSidebar.ts:173
 msgid "Make it more concise"
-msgstr "Formulieren Sie es prägnanter"
+msgstr "Prägnanter formulieren"
 
 #: src/control/Control.AIChatSidebar.ts:174
 msgid "Summarize this text"
-msgstr "Fasse diesen Text zusammen"
+msgstr "Diesen Text zusammenfassen"
 
 #: src/control/Control.AIChatSidebar.ts:175
 msgid "Expand this text"
@@ -3148,8 +3148,8 @@ msgid ""
 "The request timed out. You can increase the request timeout in the AI "
 "section of the settings."
 msgstr ""
-"Das Zeitlimit für die Anfrage wurde überschritten. Sie können das Zeitlimit "
-"im KI-Bereich der Einstellungen erhöhen."
+"Zeitüberschreitung der Anfrage. Sie können das Zeitlimit für Anfragen im "
+"Abschnitt „KI-Assistent“ der Einstellungen erhöhen."
 
 #: src/control/Control.AIChatSidebar.ts:2873
 msgid "Request too large"
@@ -4689,7 +4689,7 @@ msgstr "Datei vom Computer öffnen"
 
 #: src/control/backstage/OpenView.tsx:70
 msgid "Add Cloud +"
-msgstr "Cloud + hinzufügen"
+msgstr "Cloud hinzufügen +"
 
 #: src/control/backstage/OpenView.tsx:140
 #: src/control/backstage/OpenView.tsx:141
@@ -4743,7 +4743,7 @@ msgstr "Neues Konto erfolgreich hinzugefügt"
 
 #: src/control/backstage/CloudDialogs.tsx:298
 msgid "You can now access your files from this cloud."
-msgstr "Sie können nun über diese Cloud auf Ihre Dateien zugreifen."
+msgstr "Sie können jetzt auf Ihre Dateien in dieser Cloud zugreifen."
 
 #: src/control/backstage/CloudDialogs.tsx:328
 msgid "Open Files"
@@ -4755,7 +4755,7 @@ msgstr "Dieses Konto entfernen?"
 
 #: src/control/backstage/CloudDialogs.tsx:359
 msgid "You'll be disconnected from this cloud account."
-msgstr "Sie werden von diesem Cloud-Konto abgemeldet."
+msgstr "Die Verbindung zu diesem Cloud-Konto wird getrennt."
 
 #: src/control/backstage/CloudDialogs.tsx:390
 msgid "Account in use"
@@ -6399,7 +6399,7 @@ msgstr "Ergebnisse"
 
 #: src/control/Control.NavigatorPanel.ts:768
 msgid "Find and Replace"
-msgstr "Suchen und ersetzen"
+msgstr "Suchen und Ersetzen"
 
 #: src/control/Control.NavigatorPanel.ts:777
 #: src/control/jsdialog/Widget.Combobox.js:532
@@ -7297,7 +7297,7 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:1216
 #: src/control/Control.NotebookbarWriter.js:927
 msgid "Paragraph"
-msgstr "Absatz"
+msgstr "Absatz..."
 
 #: src/control/Control.NotebookbarDraw.js:1669
 #: src/control/Control.NotebookbarImpress.js:1807
@@ -8853,7 +8853,7 @@ msgstr "{0} Folien von {1} aktualisiert."
 #: src/control/Control.PaneExpander.ts:111
 #: src/control/Control.PaneExpander.ts:115
 msgid "Maximize to grid"
-msgstr "An Raster maximieren"
+msgstr "Auf Raster maximieren"
 
 #: src/control/Control.PaneExpander.ts:115
 msgid "Exit grid"
@@ -9218,8 +9218,8 @@ msgid ""
 "An embedded script uses the legacy com.sun.star UNO API, which may be "
 "removed in future releases."
 msgstr ""
-"Ein eingebettetes Skript nutzt die veraltete com.sun.star UNO-API, die in "
-"zukünftigen Versionen möglicherweise entfernt wird."
+"Ein eingebettetes Skript verwendet die veraltete com.sun.star-UNO-API, die "
+"in zukünftigen Versionen entfernt werden könnte."
 
 #: src/control/Control.UIManager.ts:3558
 msgid "Confirm password"
@@ -9520,7 +9520,7 @@ msgstr "An der gemeinsamen Bearbeitung teilnehmen"
 #: src/control/Permission.js:232 src/control/Permission.js:659
 #: src/control/Permission.js:692
 msgid "Edit together in real-time"
-msgstr "Zusammen in Echtzeit bearbeiten"
+msgstr "Gemeinsam in Echtzeit bearbeiten"
 
 #: src/control/Permission.js:252
 msgid "Waiting for {0} to save and edit together..."
@@ -9554,7 +9554,7 @@ msgstr "Gemeinsame Bearbeitung"
 
 #: src/control/Permission.js:682
 msgid "Keep viewing local copy"
-msgstr "Weiterhin die lokale Kopie ansehen"
+msgstr "Lokale Kopie weiter anzeigen"
 
 #: src/control/Permission.js:683
 msgid "Continue with your version"
@@ -11558,7 +11558,7 @@ msgstr "Fensterpräsentation: "
 #: src/map/handler/Map.SlideShow.js:210
 #: src/slideshow/SlideShowPresenter.ts:1279
 msgid "Presenting in another window"
-msgstr "In einem separaten Fenster präsentieren"
+msgstr "Präsentation in einem anderen Fenster"
 
 #: src/map/handler/Map.SlideShow.js:211
 #: src/slideshow/SlideShowPresenter.ts:1466
@@ -11735,7 +11735,7 @@ msgstr "Sie verlassen die Präsentation."
 
 #: src/slideshow/PresenterConsole.js:874
 msgid "The link is not valid."
-msgstr "Der Link ist nicht gültig."
+msgstr "Der Link ist ungültig."
 
 #: src/slideshow/PresenterConsole.js:1254
 #: src/slideshow/SlideShowPresenter.ts:1089
@@ -11911,11 +11911,11 @@ msgstr "Gelbe Idee"
 
 #: introdocs/introdocs.js:5 introdocs/introdocs.js:8
 msgid "Welcome to Spreadsheet"
-msgstr "Willkommen bei der Tabellenkalkulation"
+msgstr "Willkommen in der Tabellenkalkulation"
 
 #: introdocs/introdocs.js:13 introdocs/introdocs.js:16
 msgid "Welcome to Presentation"
-msgstr "Willkommen bei der Präsentation"
+msgstr "Willkommen in der Präsentation"
 
 #: introdocs/introdocs.js:21 introdocs/introdocs.js:24
 msgid "Welcome to Text"
@@ -11974,6 +11974,37 @@ msgstr "Begrenzungen"
 #. UNO command .uno:InsertPagebreak Label (menu/toolbar label)
 msgid "~Page Break"
 msgstr "~Seitenumbruch"
+
+msgid "Image"
+msgstr "Bild"
+
+#: src/control/Control.AIChatSidebar.ts:2714
+msgid "Design template choice cancelled."
+msgstr "Auswahl der Designvorlage abgebrochen."
+
+#: src/control/Control.AIChatSidebar.ts:2930
+msgid "No template"
+msgstr "Keine Vorlage"
+
+#: src/control/Control.AIChatSidebar.ts:2959
+msgid "Design template: %1"
+msgstr "Designvorlage: %1"
+
+#: src/control/Control.AIChatSidebar.ts:2960
+msgid "Continuing without a design template."
+msgstr "Ohne Designvorlage wird fortgefahren."
+
+#: src/control/backstage/CloudDialogs.tsx:316
+msgid "Nextcloud"
+msgstr "Nextcloud"
+
+#: src/control/backstage/CloudDialogs.tsx:317
+msgid "OpenCloud"
+msgstr "OpenCloud"
+
+#: src/control/backstage/CloudDialogs.tsx:318
+msgid "Seafile"
+msgstr "Seafile"
 
 #~ msgid "Open Options from the File tab of a document"
 #~ msgstr "Öffnen Sie „Optionen“ auf der Registerkarte „Datei“ eines Dokuments"
