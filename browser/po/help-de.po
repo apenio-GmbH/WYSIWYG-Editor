@@ -112,7 +112,7 @@ msgstr "Suchen"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:25-67
 msgid "Find and Replace"
-msgstr "Suchen und ersetzen"
+msgstr "Suchen und Ersetzen"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:26-72
 msgid "Display the Keyboard shortcuts help"
@@ -155,8 +155,7 @@ msgstr ""
 #: html/cool-help.html%2Bdiv.div.table.tr.td:30-38
 msgid "Open the context menu at the cursor or the selected cell"
 msgstr ""
-"Öffnen Sie das Kontextmenü an der Cursorposition oder in der ausgewählten "
-"Zelle"
+"Öffnet das Kontextmenü an der Cursorposition oder der ausgewählten Zelle"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:30-121
 msgid ""
@@ -1815,6 +1814,11 @@ msgid ""
 "manager or use <span class=\"ui\">Open</span> on the <span "
 "class=\"ui\">File</span> tab."
 msgstr ""
+"Um ein Dokument zu öffnen, öffnen Sie es entweder über den Dateimanager "
+"Ihrer Plattform in <span class=\"productname\">{productname}</span> oder "
+"verwenden Sie die Schaltfläche <span class=\"ui\">Öffnen</span> auf der "
+"Seite, die über die Menüleistenschaltfläche <span class=\"ui\">Datei</span> "
+"angezeigt wird."
 
 #: html/cool-help.html%2Bdiv.div.div.p:450-7
 msgid ""
@@ -1825,6 +1829,10 @@ msgid ""
 "(the pencil) in the bottom right corner instead. New documents and "
 "documents created from a template open ready to edit."
 msgstr ""
+"Um das Dokument in einem anderen Format zu speichern, verwenden Sie die "
+"Schaltfläche <span class=\"ui\">Speichern unter</span> auf der Seite, die "
+"über die Menüleistenschaltfläche <span class=\"ui\">Datei</span> angezeigt "
+"wird."
 
 #: html/cool-help.html%2Bdiv.div.div.p:456-7
 msgid ""
