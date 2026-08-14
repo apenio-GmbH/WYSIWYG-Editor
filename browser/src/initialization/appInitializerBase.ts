@@ -45,6 +45,7 @@ class AppInitializerBase extends InitializerBase {
 		window.brandProductName = element.dataset.mobileAppName;
 		window.vendor = element.dataset.vendor!;
 		window.copyrightYear = element.dataset.copyrightYear!;
+		window.enableAbout = element.dataset.enableAbout === 'true';
 
 		window.coolLogging = 'true';
 		window.outOfFocusTimeoutSecs = 1000000;

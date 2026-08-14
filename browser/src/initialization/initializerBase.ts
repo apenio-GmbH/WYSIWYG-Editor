@@ -163,6 +163,7 @@ class InitializerBase {
 		window.coolwsdVersion = '';
 		window.enableWelcomeMessage = false;
 		window.autoShowWelcome = false;
+		window.enableAbout = false;
 		window.enableOnboardingTour = true;
 		window.autoShowFeedback = true;
 		window.allowUpdateNotification = false;

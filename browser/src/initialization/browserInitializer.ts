@@ -38,6 +38,8 @@ class BrowserInitializer extends InitializerBase {
 			element.dataset.enableWelcomeMessage!.toLowerCase().trim() === 'true';
 		window.autoShowWelcome =
 			element.dataset.autoShowWelcome!.toLowerCase().trim() === 'true';
+		window.enableAbout =
+			element.dataset.enableAbout!.toLowerCase().trim() === 'true';
 		window.enableOnboardingTour =
 			element.dataset.enableOnboardingTour!.toLowerCase().trim() === 'true';
 		window.autoShowFeedback =
