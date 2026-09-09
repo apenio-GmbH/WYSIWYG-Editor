@@ -365,9 +365,9 @@ class Socket {
 					msg:
 						_('Oops, there is a problem connecting to {productname}: ').replace(
 							'{productname}',
-							typeof brandProductName !== 'undefined' ? brandProductName : (
-								'WYSIWYG-Editor'
-							),
+							typeof brandProductName !== 'undefined'
+								? brandProductName
+								: 'WYSIWYG-Editor',
 						) + e,
 					cmd: 'socket',
 					kind: 'failed',
@@ -2236,9 +2236,9 @@ class Socket {
 				if (this.IndirectSocketReconnectCount++ >= 3) {
 					let msg = window.errorMessages.clusterconfiguration.replace(
 						'{productname}',
-						typeof brandProductName !== 'undefined' ? brandProductName : (
-							'WYSIWYG-Editor'
-						),
+						typeof brandProductName !== 'undefined'
+							? brandProductName
+							: 'WYSIWYG-Editor',
 					);
 					msg = msg.replace('{0}', window.expectedServerId);
 					msg = msg.replace('{1}', window.routeToken);
@@ -3101,9 +3101,9 @@ class Socket {
 			}
 			textMsg = textMsg.replace(
 				'{productname}',
-				typeof brandProductName !== 'undefined' ? brandProductName : (
-					'WYSIWYG-Editor'
-				),
+				typeof brandProductName !== 'undefined'
+					? brandProductName
+					: 'WYSIWYG-Editor',
 			);
 			this._map.fire('infobar', {
 				msg: textMsg,
