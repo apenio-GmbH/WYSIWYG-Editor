@@ -3,7 +3,7 @@
 
 AC_PREREQ([2.63])
 
-AC_INIT([coolwsd], [26.04.7.1], [https://github.com/apenio-marasmus/Apenio-Office/issues], [coolwsd], [https://github.com/apenio-marasmus/Apenio-Office])
+AC_INIT([coolwsd], [26.04.7.1], [https://github.com/apenio-marasmus/WYSIWYG-Editor/issues], [coolwsd], [https://github.com/apenio-marasmus/WYSIWYG-Editor])
 LT_INIT([shared, disable-static, dlopen])
 
 AM_INIT_AUTOMAKE([1.10 foreign subdir-objects tar-pax -Wno-portability])
@@ -75,13 +75,13 @@ AC_SUBST([COOLWSD_VERSION_NANO])
 AC_SUBST([COOLWSD_VERSION_BUILD_ID])
 AC_SUBST([COOLWSD_VERSION])
 
-AC_DEFINE_UNQUOTED([COOLWSD_VERSION],[["$COOLWSD_VERSION"]],[Apenio WYSIWYG WebSocket server version])
-AC_DEFINE_UNQUOTED([COOLWSD_VERSION_MAJOR],[$COOLWSD_VERSION_MAJOR],[Apenio WYSIWYG major version, for compile-time checks])
+AC_DEFINE_UNQUOTED([COOLWSD_VERSION],[["$COOLWSD_VERSION"]],[WYSIWYG-Editor WebSocket server version])
+AC_DEFINE_UNQUOTED([COOLWSD_VERSION_MAJOR],[$COOLWSD_VERSION_MAJOR],[WYSIWYG-Editor major version, for compile-time checks])
 
 # The same as numbers, e.g. 26,4,7,0, for the version resource of the Windows app. Leading zeros go:
 # 08 is not a number in C.
 COOLWSD_FILEVERSION=`echo "$COOLWSD_VERSION_MAJOR.$COOLWSD_VERSION_MINOR.$COOLWSD_VERSION_MICRO.$COOLWSD_VERSION_NANO" | awk -F. '{printf "%d,%d,%d,%d", $1, $2, $3, $4}'`
-AC_DEFINE_UNQUOTED([COOLWSD_FILEVERSION],[$COOLWSD_FILEVERSION],[Apenio WYSIWYG version as numbers, for the Windows version resource])
+AC_DEFINE_UNQUOTED([COOLWSD_FILEVERSION],[$COOLWSD_FILEVERSION],[WYSIWYG-Editor version as numbers, for the Windows version resource])
 
 # try to add a git hash for a version if we're developing
 COOLWSD_VERSION_HASH="$COOLWSD_VERSION"
@@ -1313,7 +1313,7 @@ else
 fi
 AC_SUBST(VENDOR)
 
-INFO_URL='https://github.com/apenio-marasmus/Apenio-Office'
+INFO_URL='https://github.com/apenio-marasmus/WYSIWYG-Editor'
 if test -n "$with_info_url" -a "$with_info_url" != "no"; then
     INFO_URL="$with_info_url"
 fi
@@ -1539,8 +1539,8 @@ if test -n "$with_welcome_url"; then
 else
     WELCOME_CONFIG_FRAGMENT="<enable type=\"bool\" desc=\"Controls whether the welcome screen should be shown to the users on new install and updates. When enabled, your custom welcome screen must be created at /usr/share/coolwsd/browser/dist/welcome/welcome.html.\" default=\"false\">false</enable>"
     CONFIG_INTERFACE_FRAGMENT="<brandProductName desc=\"Change the displayed name the application will have for the user.\" type=\"string\"></brandProductName>
-    <brandProductURL desc=\"Change the product URL, empty makes disable the link\" type=\"string\">https://www.collaboraoffice.com</brandProductURL>
-    <logoURL desc=\"Change the URL of the logo used by Collabora Office, use none to hide it.\" type=\"string\"></logoURL>"
+    <brandProductURL desc=\"Change the product URL, empty makes disable the link\" type=\"string\">https://github.com/apenio-marasmus/WYSIWYG-Editor</brandProductURL>
+    <logoURL desc=\"Change the URL of the product logo, use none to hide it.\" type=\"string\"></logoURL>"
 fi
 
 AC_SUBST([WELCOME_CONFIG_FRAGMENT])
