@@ -10583,7 +10583,7 @@ msgstr ""
 "Nu s-a putut stabili conexiunea la priză sau conexiunea la priză s-a închis "
 "în mod neașteptat. Proxy-ul invers ar putea fi configurat greșit, vă rugăm "
 "să contactați administratorul. Pentru mai multe informații despre "
-"configurarea proxy, vă rugăm să verificați https://github.com/apenio-marasmus/Apenio-Office"
+"configurarea proxy, vă rugăm să verificați https://github.com/apenio-marasmus/WYSIWYG-Editor"
 "docs/installation/Proxy_settings.html"
 
 #: src/errormessages.ts:79

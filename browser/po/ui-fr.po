@@ -10752,7 +10752,7 @@ msgstr ""
 "Échec d'établissement de connexion par socket ou fermeture inattendue de la "
 "connexion par socket. Le proxy inverse pourrait être mal configuré, veuillez "
 "contacter l'administrateur. Pour plus d'informations sur la configuration du "
-"proxy, veuillez consulter https://github.com/apenio-marasmus/Apenio-Officedocs/installation/"
+"proxy, veuillez consulter https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/"
 "Proxy_settings.html"
 
 #: src/errormessages.ts:79

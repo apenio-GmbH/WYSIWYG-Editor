@@ -10817,7 +10817,7 @@ msgstr ""
 "Socketverbinding kon niet tot stand worden gebracht of socketverbinding "
 "onverwacht gesloten. De reverse proxy is misschien verkeerd geconfigureerd, "
 "neem contact op met de beheerder. Kijk voor meer informatie over "
-"proxyconfiguratie op https://github.com/apenio-marasmus/Apenio-Officedocs/installation/"
+"proxyconfiguratie op https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/"
 "Proxy_settings.html"
 
 #: src/errormessages.ts:79

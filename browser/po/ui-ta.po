@@ -10593,7 +10593,7 @@ msgstr ""
 "சாக்கெட் இணைப்பு அல்லது சாக்கெட் இணைப்பை நிறுவுவதில் தோல்வி எதிர்பாராத விதமா"
 "க மூடப்பட்டது. தலைகீழ் பதிலாள் தவறாக கட்டமைக்கப்படலாம், தயவுசெய்து நிர்வாகியை"
 " தொடர்பு கொள்ளவும். பதிலாள் உள்ளமைவு பற்றிய கூடுதல் தகவலுக்கு, தயவுசெய்து "
-"https://github.com/apenio-marasmus/Apenio-Officedocs/installation/proxy_settings.html ஐப் "
+"https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/proxy_settings.html ஐப் "
 "பாருங்கள்"
 
 #: src/errormessages.ts:79

@@ -10577,7 +10577,7 @@ msgstr ""
 "Socket-yhteyden muodostaminen epäonnistui tai socket suljettiin odottamatta. "
 "Käänteinen välityspalvelin saattaa olla määritetty väärin, ota yhteyttä "
 "järjestelmänvalvojaan. Lisätietoja välityspalvelimen määrityksestä on "
-"osoitteessa https://github.com/apenio-marasmus/Apenio-Officedocs/installation/Proxy_settings."
+"osoitteessa https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/Proxy_settings."
 "html"
 
 #: src/errormessages.ts:79

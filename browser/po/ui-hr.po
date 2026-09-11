@@ -10557,7 +10557,7 @@ msgstr ""
 "Neuspjelo uspostavljanje veze s utičnicom ili je veza s utičnicom "
 "neočekivano zatvorena. Obrnuti proxy je možda krivo konfiguriran. Obrati se "
 "administratoru. Za daljnje informacije o konfiguraciji proxya pogledaj "
-"https://github.com/apenio-marasmus/Apenio-Officedocs/installation/Proxy_settings.html"
+"https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/Proxy_settings.html"
 
 #: src/errormessages.ts:79
 msgid ""

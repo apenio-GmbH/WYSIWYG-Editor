@@ -10600,7 +10600,7 @@ msgstr ""
 "Ezin izan da socket konexioa ezarri edo socket konexioa itxi da ustekabean. "
 "Baliteke alderantzizko proxya gaizki konfiguratuta egotea, mesedez jarri "
 "administratzailearekin harremanetan. Proxyaren konfigurazioari buruzko "
-"informazio gehiago lortzeko, begiratu https://github.com/apenio-marasmus/Apenio-Officedocs/"
+"informazio gehiago lortzeko, begiratu https://github.com/apenio-marasmus/WYSIWYG-Editordocs/"
 "installation/Proxy_settings.html"
 
 #: src/errormessages.ts:79

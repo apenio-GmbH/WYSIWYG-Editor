@@ -10484,7 +10484,7 @@ msgid ""
 "sdk.collaboraonline.com/docs/installation/Proxy_settings.html"
 msgstr ""
 "无法建立网络连接或网络连接被意外关闭。反向代理可能配置错误，请联系管理员。有"
-"关反向代理的更多信息，请查阅 https://github.com/apenio-marasmus/Apenio-Officedocs/"
+"关反向代理的更多信息，请查阅 https://github.com/apenio-marasmus/WYSIWYG-Editordocs/"
 "installation/Proxy_settings.html"
 
 #: src/errormessages.ts:79
@@ -11346,10 +11346,10 @@ msgid ""
 "Are you interested in contributing but don't know where to start? Head over to the <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">step-by-step instructions</a> and build {productname}. You can also help out with <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor\">translations</a> or by <a target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-GmbH/WYSIWYG-Editor/issues\">filing a bug report</a>."
 msgstr ""
 "您有兴趣贡献但不知从何入手？请前往<a target=\"_blank\" rel=\"noopener\" href="
-"\"https://github.com/apenio-marasmus/Apenio-Officepost/build-code/\">分步说明</"
+"\"https://github.com/apenio-marasmus/WYSIWYG-Editorpost/build-code/\">分步说明</"
 "a>从零开始构建 CODE。您还可以帮助<a target=\"_blank\" rel=\"noopener\" href="
-"\"https://github.com/apenio-marasmus/Apenio-Officepost/translate/\">翻译</a>，或通过<a "
-"target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-marasmus/Apenio-Office"
+"\"https://github.com/apenio-marasmus/WYSIWYG-Editorpost/translate/\">翻译</a>，或通过<a "
+"target=\"_blank\" rel=\"noopener\" href=\"https://github.com/apenio-marasmus/WYSIWYG-Editor"
 "post/filebugs/\">提交错误报告</a>（附上重现问题的关键步骤）来提供帮助。"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div:41-5

@@ -10774,7 +10774,7 @@ msgstr ""
 "Не удалось установить соединение, или соединение было неожиданно прервано. "
 "Конфигурация обратного прокси может быть некорректна; пожалуйста, обратитесь "
 "к администратору. Дополнительные сведения о конфигурации прокси можно найти "
-"на https://github.com/apenio-marasmus/Apenio-Officedocs/installation/Proxy_settings.html"
+"на https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/Proxy_settings.html"
 
 #: src/errormessages.ts:79
 msgid ""

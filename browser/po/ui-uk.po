@@ -10619,7 +10619,7 @@ msgstr ""
 "Не вдалося встановити з'єднання з сокетом або з'єднання з сокетом "
 "несподівано закрилося. Можливо, зворотний проксі налаштовано неправильно, "
 "зверніться до адміністратора. Для отримання додаткової інформації про "
-"налаштування проксі відвідайте https://github.com/apenio-marasmus/Apenio-Officedocs/"
+"налаштування проксі відвідайте https://github.com/apenio-marasmus/WYSIWYG-Editordocs/"
 "installation/Proxy_settings.html"
 
 #: src/errormessages.ts:79

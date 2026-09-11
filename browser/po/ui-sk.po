@@ -10588,7 +10588,7 @@ msgstr ""
 "Nepodarilo sa nadviazať socketové spojenie alebo bolo socketové spojenie "
 "neočakávane ukončené. Reverzný proxy server môže byť nesprávne "
 "nakonfigurovaný, kontaktujte prosím administrátora. Viac informácií o "
-"konfigurácii proxy nájdete na https://github.com/apenio-marasmus/Apenio-Officedocs/"
+"konfigurácii proxy nájdete na https://github.com/apenio-marasmus/WYSIWYG-Editordocs/"
 "installation/Proxy_settings.html“"
 
 #: src/errormessages.ts:79

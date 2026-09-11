@@ -10626,7 +10626,7 @@ msgstr ""
 "Impossibile stabilire connessione socket oppure la connessione si è chiusa "
 "inaspettatamente. Il reverse proxy potrebbe essere malconfigurato, si prega "
 "di contattare l'amministratore di sistema. Per maggiori informazioni sulla "
-"configurazione del proxy, visionare https://github.com/apenio-marasmus/Apenio-Officedocs/"
+"configurazione del proxy, visionare https://github.com/apenio-marasmus/WYSIWYG-Editordocs/"
 "installation/Proxy_settings.html"
 
 #: src/errormessages.ts:79

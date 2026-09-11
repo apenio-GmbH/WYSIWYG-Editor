@@ -10679,7 +10679,7 @@ msgstr ""
 "Det lykkedes ikke at oprette en socket-forbindelse, eller forbindelsen blev "
 "uventet lukket. Den omvendte proxy kan være forkert konfigureret – kontakt "
 "venligst administratoren. Du kan finde flere oplysninger om proxy-"
-"konfiguration her: https://github.com/apenio-marasmus/Apenio-Officedocs/installation/"
+"konfiguration her: https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/"
 "Proxy_settings.html"
 
 #: src/errormessages.ts:79

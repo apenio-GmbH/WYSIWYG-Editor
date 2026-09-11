@@ -10808,7 +10808,7 @@ msgstr ""
 "Theip ar bhunú nasc soicéad nó nasc soicéad dúnta gan choinne. Seans go "
 "bhfuil an seachfhreastalaí cúil míchumraithe, déan teagmháil leis an "
 "riarthóir le do thoil. Le haghaidh tuilleadh eolais ar chumraíocht "
-"seachfhreastalaí seiceáil amach le do thoil https://github.com/apenio-marasmus/Apenio-Office"
+"seachfhreastalaí seiceáil amach le do thoil https://github.com/apenio-marasmus/WYSIWYG-Editor"
 "docs/installation/Proxy_settings.html"
 
 #: src/errormessages.ts:79
