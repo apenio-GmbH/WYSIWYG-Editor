@@ -10667,7 +10667,7 @@ msgstr ""
 "Nepavyko užmegzti \"socket\" ryšio arba \"socket\" ryšys netikėtai nutrūko. "
 "Atvirkštinis tarpinis serveris gali būti netinkamai sukonfigūruotas, "
 "susisiekite su administratoriumi. Daugiau informacijos apie tarpinio "
-"serverio konfigūravimą rasite adresu https://github.com/apenio-marasmus/WYSIWYG-Editordocs/"
+"serverio konfigūravimą rasite adresu https://github.com/apenio-GmbH/WYSIWYG-Editordocs/"
 "installation/Proxy_settings.html"
 
 #: src/errormessages.ts:79

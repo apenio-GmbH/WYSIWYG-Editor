@@ -10681,7 +10681,7 @@ msgstr ""
 "Wedi methu sefydlu cysylltiad soced neu gysylltiad soced ar gau yn "
 "annisgwyl. Mae'n bosibl bod y dirprwy gwrthdro wedi'i gam ffurfweddu â'r "
 "gweinyddwr. I gael rhagor o wybodaeth am ffurfweddiad dirprwy, gwiriwch "
-"https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/Proxy_settings.html"
+"https://github.com/apenio-GmbH/WYSIWYG-Editordocs/installation/Proxy_settings.html"
 
 #: src/errormessages.ts:79
 msgid ""

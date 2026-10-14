@@ -10544,7 +10544,7 @@ msgid ""
 msgstr ""
 "הקמת קישוריות לשקע או החיבור לשקע נסגרו במפתיע. כנראה שהמתווך ההפוך לא מוגדר "
 "נכון, נא ליצור קשר עם ההנהלה. למידע נוסף על הגדרות מתווך נא לעיין "
-"ב־https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/Proxy_settings.html"
+"ב־https://github.com/apenio-GmbH/WYSIWYG-Editordocs/installation/Proxy_settings.html"
 
 #: src/errormessages.ts:79
 msgid ""

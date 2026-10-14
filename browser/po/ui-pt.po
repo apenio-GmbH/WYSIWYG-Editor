@@ -10558,7 +10558,7 @@ msgstr ""
 "Ocorreu uma falha ao estabelecer a conexão de socket ou a conexão de socket "
 "foi fechada inesperadamente. O proxy reverso pode estar mal configurado, "
 "entre em contacto com o administrador. Para mais informações sobre a "
-"configuração do proxy veja https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/"
+"configuração do proxy veja https://github.com/apenio-GmbH/WYSIWYG-Editordocs/installation/"
 "Proxy_settings.html"
 
 #: src/errormessages.ts:79

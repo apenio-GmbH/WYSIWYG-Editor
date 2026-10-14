@@ -10806,7 +10806,7 @@ msgstr ""
 "Չհաջողվեց հաստատել վարդակի կապը, կամ վարդակի կապը անսպասելիորեն փակվեց: "
 "Հակադարձ պրոքսին կարող է սխալ կարգավորված լինել, խնդրում ենք կապվել "
 "ադմինիստրատորի հետ: Պրոքսիի կարգավորման վերաբերյալ լրացուցիչ "
-"տեղեկությունների համար այցելեք https://github.com/apenio-marasmus/WYSIWYG-Editordocs/"
+"տեղեկությունների համար այցելեք https://github.com/apenio-GmbH/WYSIWYG-Editordocs/"
 "installation/Proxy_settings.html կայքը"
 
 #: src/errormessages.ts:79

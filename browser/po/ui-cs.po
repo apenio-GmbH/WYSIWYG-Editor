@@ -10699,7 +10699,7 @@ msgstr ""
 "Nepodařilo se navázat spojení pomocí socketů nebo toto spojení bylo nečekaně "
 "ukončeno. Příčinou může být chybná konfigurace reverzního proxy serveru, "
 "obraťte se na správce systému. Další informace o konfiguraci proxy serveru "
-"naleznete na https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/Proxy_settings"
+"naleznete na https://github.com/apenio-GmbH/WYSIWYG-Editordocs/installation/Proxy_settings"
 ".html"
 
 #: src/errormessages.ts:79

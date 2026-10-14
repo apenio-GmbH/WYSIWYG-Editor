@@ -10531,7 +10531,7 @@ msgstr ""
 "Сокет байланысын орнату мүмкін болмады немесе сокет байланысы күтпеген "
 "жерден жабылды. Обратный прокси дұрыс конфигурацияланбаған болуы мүмкін, "
 "әкімшіден көмек сұраңыз. Прокси конфигурациясы туралы қосымша ақпаратты мына "
-"жерден таба аласыз: https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/"
+"жерден таба аласыз: https://github.com/apenio-GmbH/WYSIWYG-Editordocs/installation/"
 "Proxy_settings.html"
 
 #: src/errormessages.ts:79

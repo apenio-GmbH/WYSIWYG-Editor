@@ -10593,7 +10593,7 @@ msgstr ""
 "Failed to establish socket connection or socket connection closed "
 "unexpectedly. The reverse proxy might be misconfigured, please contact the "
 "administrator. For more info on proxy configuration please checkout "
-"https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/Proxy_settings.html"
+"https://github.com/apenio-GmbH/WYSIWYG-Editordocs/installation/Proxy_settings.html"
 
 #: src/errormessages.ts:79
 msgid ""

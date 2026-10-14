@@ -10760,7 +10760,7 @@ msgstr ""
 "Misslyckades att upprätta en socket anslutning eller socket anslutningen "
 "stängdes oväntat. Den omvända proxyn kan vara felkonfigurerad, kontakta "
 "administratören. För mer information om proxykonfiguration, kolla in "
-"https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/Proxy_settings.html"
+"https://github.com/apenio-GmbH/WYSIWYG-Editordocs/installation/Proxy_settings.html"
 
 #: src/errormessages.ts:79
 msgid ""

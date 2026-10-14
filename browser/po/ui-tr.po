@@ -10597,7 +10597,7 @@ msgstr ""
 "Soket bağlantısı kurulamadı veya soket bağlantısı beklenmedik şekilde "
 "kapandı. Ters proxy yanlış yapılandırılmış olabilir, lütfen yöneticiye "
 "başvurun. Proxy yapılandırması hakkında daha fazla bilgi için lütfen "
-"https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/Proxy_settings.html "
+"https://github.com/apenio-GmbH/WYSIWYG-Editordocs/installation/Proxy_settings.html "
 "adresine göz atın."
 
 #: src/errormessages.ts:79

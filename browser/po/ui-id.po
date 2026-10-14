@@ -10677,7 +10677,7 @@ msgstr ""
 "Gagal menjalin koneksi soket atau koneksi soket tertutup tidak terduga. "
 "Proksi terbalik mungkin salah konfigurasi, silakan hubungi administrator. "
 "Untuk info lebih lanjut tentang konfigurasi proksi silakan periksa "
-"https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/Proxy_settings.html"
+"https://github.com/apenio-GmbH/WYSIWYG-Editordocs/installation/Proxy_settings.html"
 
 #: src/errormessages.ts:79
 msgid ""

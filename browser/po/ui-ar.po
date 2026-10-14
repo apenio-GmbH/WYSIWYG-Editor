@@ -10596,7 +10596,7 @@ msgid ""
 msgstr ""
 "فشل تأسيس مأخذ للتوصيل أو تم إغلاق مأخذ التوصيل بشكل غير متوقع. ربما تم "
 "تكوين الوكيل العكسي بشكل خاطئ، يرجى الاتصال بالمشرف. لمزيد من المعلومات حول "
-"تكوين الوكيل، يرجى مراجعة https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/"
+"تكوين الوكيل، يرجى مراجعة https://github.com/apenio-GmbH/WYSIWYG-Editordocs/installation/"
 "Proxy_settings.html"
 
 #: src/errormessages.ts:79

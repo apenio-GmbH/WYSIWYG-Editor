@@ -10509,7 +10509,7 @@ msgid ""
 "sdk.collaboraonline.com/docs/installation/Proxy_settings.html"
 msgstr ""
 "ソケットのコネクションが失敗しました。プロキシの設定が間違っていますのでシス"
-"テム管理者に連絡してください。以下のURLhttps://github.com/apenio-marasmus/WYSIWYG-Editordocs/"
+"テム管理者に連絡してください。以下のURLhttps://github.com/apenio-GmbH/WYSIWYG-Editordocs/"
 "installation/Proxy_settings.htmlで確認してください"
 
 #: src/errormessages.ts:79

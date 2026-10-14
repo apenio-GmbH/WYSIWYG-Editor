@@ -10800,7 +10800,7 @@ msgstr ""
 "A socket kapcsolat létrehozása sikertelen, illetve a socket kapcsolat "
 "váratlanul bezárult. Talán a reverse proxy beállítása hibás, vegye fel a "
 "kapcsolatot a rendszergazdával. A proxybeállításokról további tudnivaló: "
-"https://github.com/apenio-marasmus/WYSIWYG-Editordocs/installation/Proxy_settings.html"
+"https://github.com/apenio-GmbH/WYSIWYG-Editordocs/installation/Proxy_settings.html"
 
 #: src/errormessages.ts:79
 msgid ""
