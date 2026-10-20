@@ -22,8 +22,8 @@ msgstr ""
 
 #. App name - 50 chars limit
 #: descriptions/google-play.html%2Bhtml.body.h3:5-1
-msgid "Collabora Office: LibreOffice, OpenOffice & more"
-msgstr "Collabora Office: LibreOffice, OpenOffice und mehr"
+msgid "WYSIWYG-Editor: LibreOffice, OpenOffice & more"
+msgstr "WYSIWYG-Editor: LibreOffice, OpenOffice und mehr"
 
 #. Short description - 80 chars limit
 #: descriptions/google-play.html%2Bhtml.body.p:9-1
@@ -37,12 +37,12 @@ msgstr ""
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:13-1
 msgid ""
-"Collabora Office is a text editor, spreadsheet and presentation program "
+"WYSIWYG-Editor is a text editor, spreadsheet and presentation program "
 "based on LibreOffice, the world's most popular Open Source office suite - "
 "and now it's on Android, enhancing your possibilities to work on mobile and "
 "for collaboration."
 msgstr ""
-"Collabora Office ist ein Textverarbeitungs-, Tabellenkalkulations- und "
+"WYSIWYG-Editor ist ein Textverarbeitungs-, Tabellenkalkulations- und "
 "Präsentationsprogramm, das auf LibreOffice basiert, der weltweit "
 "beliebtesten Open-Source-Office-Suite - und jetzt ist es auch für Android "
 "verfügbar, wodurch sich Ihre Möglichkeiten für mobiles Arbeiten und die "
@@ -102,13 +102,14 @@ msgstr "Über die App:"
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:44-1
 msgid ""
-"Collabora Office for Android is built from the same engine and user "
-"interface as Collabora Office for Web and Collabora Office for Desktop, so "
-"it reads and saves documents the same way."
+"WYSIWYG-Editor for Android uses the same engine as LibreOffice for Windows, "
+"Mac, and Linux. Its web-based front-end reads and saves documents similarly "
+"to LibreOffice desktop."
 msgstr ""
-"Collabora Office for Android basiert auf derselben Engine und "
-"Benutzeroberfläche wie Collabora Office for Web und Collabora Office for "
-"Desktop und liest und speichert Dokumente daher auf die gleiche Weise."
+"WYSIWYG-Editor für Android nutzt die gleiche Engine wie LibreOffice für "
+"Windows, Mac und Linux. In Kombination mit einem neuen Frontend, das auf "
+"WYSIWYG-Editor basiert, werden Dokumente ähnlich wie in LibreOffice "
+"Desktop gelesen und gespeichert."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:48-1

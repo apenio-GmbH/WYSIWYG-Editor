@@ -18,8 +18,9 @@ msgstr ""
 
 #. App name - 50 chars limit
 #: descriptions/google-play.html%2Bhtml.body.h3:5-1
-msgid "Collabora Office: LibreOffice, OpenOffice & more"
-msgstr "Collabora Office: LibreOffice, OpenOffice og mer"
+#, fuzzy
+msgid "WYSIWYG-Editor: LibreOffice, OpenOffice & more"
+msgstr "WYSIWYG-Editor: LibreOffice, OpenOffice og mer"
 
 #. Short description - 80 chars limit
 #: descriptions/google-play.html%2Bhtml.body.p:9-1
@@ -32,15 +33,12 @@ msgstr ""
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:13-1
 msgid ""
-"Collabora Office is a text editor, spreadsheet and presentation program "
+"WYSIWYG-Editor is a text editor, spreadsheet and presentation program "
 "based on LibreOffice, the world's most popular Open Source office suite - "
 "and now it's on Android, enhancing your possibilities to work on mobile and "
 "for collaboration."
 msgstr ""
-"Collabora Office er et tekstbehandlingsprogram, regneark og "
-"presentasjonsprogram basert på LibreOffice, verdens mest populære "
-"kontorpakke med åpen kildekode – og nå finnes Collabora Office på Android, "
-"slik at du får flere muligheter til å jobbe på mobil og til å samarbeide."
+"WYSIWYG-Editor er et tekstbehandlingsprogram, regneark og presentasjonsprogram basert på LibreOffice, verdens mest populære kontorpakke med åpen kildekode – og nå finnes WYSIWYG-Editor på Android, slik at du får flere muligheter til å jobbe på mobil og til å samarbeide."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:17-1
@@ -95,13 +93,11 @@ msgstr "Om appen:"
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:44-1
 msgid ""
-"Collabora Office for Android is built from the same engine and user "
-"interface as Collabora Office for Web and Collabora Office for Desktop, so "
-"it reads and saves documents the same way."
+"WYSIWYG-Editor for Android uses the same engine as LibreOffice for Windows, "
+"Mac, and Linux. Its web-based front-end reads and saves documents similarly "
+"to LibreOffice desktop."
 msgstr ""
-"Collabora Office for Android er bygget på samme motor og brukergrensesnitt "
-"som Collabora Office for Web og Collabora Office for Desktop, så appen leser "
-"og lagrer dokumenter på samme måte."
+"WYSIWYG-Editor for Android er bygget på samme motor og brukergrensesnitt som WYSIWYG-Editor for Web og WYSIWYG-Editor for Desktop, så appen leser og lagrer dokumenter på samme måte."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:48-1

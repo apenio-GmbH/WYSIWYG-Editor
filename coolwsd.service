@@ -1,5 +1,5 @@
 [Unit]
-Description=Collabora Office WebSocket Daemon
+Description=WYSIWYG-Editor WebSocket Daemon
 After=network.target
 
 [Service]

@@ -21,8 +21,8 @@ msgstr ""
 
 #. App name - 50 chars limit
 #: descriptions/google-play.html%2Bhtml.body.h3:5-1
-msgid "Collabora Office: LibreOffice, OpenOffice & more"
-msgstr "Collabora Office: LibreOffice, OpenOffice med mere"
+msgid "WYSIWYG-Editor: LibreOffice, OpenOffice & more"
+msgstr "WYSIWYG-Editor: LibreOffice, OpenOffice med mere"
 
 #. Short description - 80 chars limit
 #: descriptions/google-play.html%2Bhtml.body.p:9-1
@@ -36,15 +36,15 @@ msgstr ""
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:13-1
 msgid ""
-"Collabora Office is a text editor, spreadsheet and presentation program "
+"WYSIWYG-Editor is a text editor, spreadsheet and presentation program "
 "based on LibreOffice, the world's most popular Open Source office suite - "
 "and now it's on Android, enhancing your possibilities to work on mobile and "
 "for collaboration."
 msgstr ""
-"Collabora Office er en kontorpakke til tekstbehandling, regneark og "
-"præsentationer. Den bygger på LibreOffice, verdens mest populære kontorpakke "
-"med åben kildekode. Nu kan du også arbejde med dine dokumenter og samarbejde "
-"med andre på Android."
+"WYSIWYG-Editor er et tekstredigerings-, regnearks- og præsentationsprogram "
+"baseret på LibreOffice, verdens mest populære Open Source office-pakke – "
+"findes nu på Android, hvilket forbedrer dine muligheder for at arbejde på "
+"mobilen og for samarbejde."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:17-1
@@ -99,10 +99,14 @@ msgstr "Om appen:"
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:44-1
 msgid ""
-"Collabora Office for Android is built from the same engine and user "
-"interface as Collabora Office for Web and Collabora Office for Desktop, so "
-"it reads and saves documents the same way."
+"WYSIWYG-Editor for Android uses the same engine as LibreOffice for Windows, "
+"Mac, and Linux. Its web-based front-end reads and saves documents similarly "
+"to LibreOffice desktop."
 msgstr ""
+"WYSIWYG-Editor til Android bruger den samme motor som LibreOffice til "
+"Windows, Mac, og Linux. Dette, kombineret med en ny grafisk brugerflade "
+"baseret på WYSIWYG-Editor, indlæser og gemmer dokumenter på samme måde som "
+"LibreOffice på en computer."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:48-1
