@@ -22,12 +22,7 @@ function getOnboardingSteps(): OnboardingStep[] {
 	return [
 		{
 			id: 'intro',
-			title: _('Welcome to {productname}').replace(
-				'{productname}',
-				typeof brandProductName !== 'undefined' ? brandProductName : (
-					'Collabora Office'
-				),
-			),
+			title: _('Welcome to WYSIWYG-Editor'),
 			text: _(
 				'This short tour points out the parts of the screen you will use most.',
 			),

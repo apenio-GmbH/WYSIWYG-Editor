@@ -4340,8 +4340,8 @@ msgid "Dismiss"
 msgstr "Rejeter"
 
 #: src/control/onboarding/OnboardingSteps.ts:26
-msgid "Welcome to Collabora Office"
-msgstr "Bienvenue dans Collabora Office"
+msgid "Welcome to WYSIWYG-Editor"
+msgstr "Bienvenue sur WYSIWYG-Editor"
 
 #: src/control/onboarding/OnboardingSteps.ts:27
 msgid "Welcome to Collabora Online"

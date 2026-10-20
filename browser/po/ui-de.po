@@ -4575,13 +4575,8 @@ msgid "Dismiss"
 msgstr "Verwerfen"
 
 #: src/control/onboarding/OnboardingSteps.ts:26
-#, fuzzy
-msgid "Welcome to Collabora Office"
-msgstr "Willkommen bei Collabora Online"
-
-#: src/control/onboarding/OnboardingSteps.ts:27
-msgid "Welcome to Collabora Online"
-msgstr "Willkommen bei Collabora Online"
+msgid "Welcome to WYSIWYG-Editor"
+msgstr "Willkommen im WYSIWYG-Editor"
 
 #: src/control/onboarding/OnboardingSteps.ts:29
 msgid "This short tour points out the parts of the screen you will use most."

@@ -4196,7 +4196,7 @@ msgid "Dismiss"
 msgstr "Жабу"
 
 #: src/control/onboarding/OnboardingSteps.ts:26
-msgid "Welcome to Collabora Office"
+msgid "Welcome to WYSIWYG-Editor"
 msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:27

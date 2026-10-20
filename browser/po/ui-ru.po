@@ -4313,8 +4313,8 @@ msgid "Dismiss"
 msgstr "Закрыть"
 
 #: src/control/onboarding/OnboardingSteps.ts:26
-msgid "Welcome to Collabora Office"
-msgstr "Добро пожаловать в Collabora Office"
+msgid "Welcome to WYSIWYG-Editor"
+msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:27
 msgid "Welcome to Collabora Online"

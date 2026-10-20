@@ -4209,8 +4209,8 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
-#: src/control/onboarding/OnboardingSteps.ts:26
-msgid "Welcome to Collabora Office"
+#: src/control/onboarding/OnboardingSteps.ts:25
+msgid "Welcome to WYSIWYG-Editor"
 msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:27

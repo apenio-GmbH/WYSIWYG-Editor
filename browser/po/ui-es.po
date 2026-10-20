@@ -4288,13 +4288,8 @@ msgid "Dismiss"
 msgstr "Descartar"
 
 #: src/control/onboarding/OnboardingSteps.ts:26
-#, fuzzy
-msgid "Welcome to Collabora Office"
-msgstr "Le damos la bienvenida a Collabora Office"
-
-#: src/control/onboarding/OnboardingSteps.ts:27
-msgid "Welcome to Collabora Online"
-msgstr "Le damos la bienvenida a Collabora Office"
+msgid "Welcome to WYSIWYG-Editor"
+msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:29
 msgid "This short tour points out the parts of the screen you will use most."
