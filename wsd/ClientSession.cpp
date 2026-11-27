@@ -50,6 +50,7 @@
 #include <wsd/Admin.hpp>
 #endif
 #include <wsd/COOLWSD.hpp>
+#include <wsd/CollabBroker.hpp>
 #include <wsd/DocumentBroker.hpp>
 #include <wsd/Extensions.hpp>
 #include <wsd/FileServer.hpp>
@@ -192,7 +193,8 @@ ClientSession::ClientSession(const std::shared_ptr<ProtocolHandlerInterface>& ws
     , _firstTileSent(false)
 {
     const std::size_t curConnections = ++COOLWSD::NumConnections;
-    LOG_INF("ClientSession ctor [" << getName() << "] for URI: [" << _uriPublic.toString()
+    LOG_INF("ClientSession ctor [" << getName() << "] for URI: ["
+                                   << Anonymizer::anonymizeUrl(_uriPublic.toString())
                                    << "], current number of connections: " << curConnections);
 
     // Emit metadata Trace Events for the synthetic pid used for the Trace Events coming in from the
@@ -2677,6 +2679,20 @@ bool ClientSession::_handleInput(const char *buffer, int length)
             }
         }
     }
+    else if (tokens.equals(0, "requestcollabediting")) {
+        if (isReadOnly()) {
+            return false;
+        }
+        if (auto const poll = COOLWSD::getWebServerPoll()) {
+            poll->addCallback(
+                [docKey = docBroker->getDocKey(), userId = getUserId(), username = getUserName()] {
+                    if (auto const collabBroker = findCollabBroker(docKey)) {
+                        collabBroker->askLocalEditorsToJoin(userId, username);
+                    }
+                });
+        }
+        return true;
+    }
 #endif
     else if (tokens.equals(0, "callextension"))
     {
@@ -2721,7 +2737,8 @@ void ClientSession::uploadSettingsToWopiHost(const std::string& filePath,
         // A relative URI has no host to send the request to.
         if (uriObject.isRelative())
         {
-            LOG_WRN("Not uploading " << settingName << ": WOPI base URL [" << uriObject.toString()
+            LOG_WRN("Not uploading " << settingName << ": WOPI base URL ["
+                                     << Anonymizer::anonymizeUrl(uriObject.toString())
                                      << "] is relative");
             return;
         }
@@ -3437,6 +3454,11 @@ bool ClientSession::resyncAfterReconnect(const StringVector& tokens,
     // useractive makes the kit send everyone a new viewinfo, this view its current part, and the
     // invalidations that fetch the tiles the browser threw away.
     docBroker->forwardToChild(client_from_this(), "useractive");
+
+#if !MOBILEAPP
+    // The browser missed any change while its session was parked:
+    docBroker->sendLocalEditors(*this);
+#endif
 
     // The reconnect token was seen on the new socket URL, so the browser gets a new one.
     rotateReconnectToken(true);
@@ -6166,7 +6188,8 @@ void ClientSession::enqueueSendMessage(const std::shared_ptr<Message>& data)
     if (_protocol && queueBytes > MaxSenderQueueBytes)
     {
         LOG_ERR("Send queue for session ["
-                << getId() << "] of doc [" << getDocURL() << "] has grown to "
+                << getId() << "] of doc [" << Anonymizer::hideAuthorization(getDocURL())
+                << "] has grown to "
                 << _senderQueue.size() << " messages taking " << queueBytes
                 << " bytes, over the limit of "
                 << MaxSenderQueueBytes << "; the client is not reading. Disconnecting it");
@@ -6196,7 +6219,8 @@ void ClientSession::enqueueSendMessage(const std::shared_ptr<Message>& data)
     if (_protocol && queueBytesBefore <= warnBytes && queueBytes > warnBytes)
     {
         LOG_WRN("Send queue for session ["
-                << getId() << "] of doc [" << getDocURL() << "] has grown to "
+                << getId() << "] of doc [" << Anonymizer::hideAuthorization(getDocURL())
+                << "] has grown to "
                 << _senderQueue.size() << " messages taking " << queueBytes
                 << " bytes, over half the limit of "
                 << MaxSenderQueueBytes << "; the client appears to be reading slowly");

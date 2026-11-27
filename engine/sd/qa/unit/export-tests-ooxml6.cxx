@@ -258,8 +258,10 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest6, testAutomaticColorStaysOutOfAListStyle)
     assertXPath(pMaster, "//p:sp/p:txBody/a:lstStyle//a:defRPr/a:solidFill", 0);
 
     // The text itself still names a colour, because OOXML has no automatic one for a reader to
-    // resolve.
-    CPPUNIT_ASSERT(countXPathNodes(pMaster, "//p:sp/p:txBody/a:p/a:r/a:rPr/a:solidFill") > 0);
+    // resolve. The master states no text of its own, what it held being the prompt of whoever
+    // read it, so the slide beneath it is where that text is.
+    xmlDocUniquePtr pSlide = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    CPPUNIT_ASSERT(countXPathNodes(pSlide, "//p:sp/p:txBody/a:p/a:r/a:rPr/a:solidFill") > 0);
 }
 
 // The top and bottom insets of a shape stay where they are. A shape that states no height of its
@@ -432,6 +434,71 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest6, testPageGuidPPTX)
                          pDoc->GetSdPage(0, PageKind::Standard)->GetGuid().getOUString());
     CPPUNIT_ASSERT_EQUAL(sMasterGuid,
                          pDoc->GetMasterSdPage(0, PageKind::Standard)->GetGuid().getOUString());
+}
+
+// A colour stated as a theme colour with a change to it keeps that change.
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest6, testColourKeepsTheChangeItStates)
+{
+    // Given a slide with a shape filled in a theme colour turned towards another hue, holding
+    // text in a theme colour given more of its own:
+    createSdImpressDoc("pptx/colour-changed-from-the-theme.pptx");
+    save(TestFilter::PPTX);
+
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    const OString aShape = "/p:sld/p:cSld/p:spTree/p:sp[1]"_ostr;
+
+    // Without the fix in place, this test would have failed with:
+    // - Expected: 1
+    // - Actual  : 0
+    // i.e. only a tint, a shade and the two changes of lightness came through, so every other
+    // change was gone and the colour fell back on the plain colour of the theme.
+    assertXPath(pXmlDoc, aShape + "/p:spPr/a:solidFill/a:schemeClr", "val", u"accent2");
+    assertXPath(pXmlDoc, aShape + "/p:spPr/a:solidFill/a:schemeClr/a:hueMod", "val", u"60000");
+
+    assertXPath(pXmlDoc, aShape + "/p:txBody/a:p/a:r/a:rPr/a:solidFill/a:schemeClr", "val",
+                u"accent1");
+    assertXPath(pXmlDoc, aShape + "/p:txBody/a:p/a:r/a:rPr/a:solidFill/a:schemeClr/a:satMod",
+                "val", u"130000");
+}
+
+// An amount larger than a short integer holds keeps its value.
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest6, testSatModAboveTheShortRange)
+{
+    // Given text in a theme colour given far more of its own hue, an amount above 327670:
+    createSdImpressDoc("pptx/satmod-350.pptx");
+    save(TestFilter::PPTX);
+
+    // Without the fix in place, this test would have failed with:
+    // - Expected: 350000
+    // - Actual  : -305360
+    // i.e. the amount was held in too small a number on the way through, so it wrapped round
+    // into a negative one and a reader drew the text orange instead of blue.
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    assertXPath(pXmlDoc,
+                "/p:sld/p:cSld/p:spTree/p:sp[1]/p:txBody/a:p/a:r/a:rPr/a:solidFill/a:schemeClr"
+                "/a:satMod",
+                "val", u"350000");
+}
+
+// A line coloured from the theme keeps naming the theme, not the colour it resolves to.
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest6, testLineColourKeepsNamingTheTheme)
+{
+    // The master holds a shape whose fill and line are both accent2 with changes applied.
+    createSdImpressDoc("pptx/line-colour-from-the-theme.pptx");
+    save(TestFilter::PPTX);
+
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/slideMasters/slideMaster1.xml"_ustr);
+    const OString aLine
+        = "/p:sldMaster/p:cSld/p:spTree/p:sp[1]/p:spPr/a:ln/a:solidFill/a:schemeClr"_ostr;
+
+    // Without the fix in place, this test would have failed with:
+    // - Expected: 1
+    // - Actual  : 0
+    // i.e. export wrote the colour the theme reference resolves to (a:srgbClr), so the line
+    // kept its shade but no longer followed the theme.
+    assertXPath(pXmlDoc, aLine, "val", u"accent2");
+    assertXPath(pXmlDoc, aLine + "/a:shade", "val", u"70000");
+    assertXPath(pXmlDoc, aLine + "/a:satMod", "val", u"200000");
 }
 
 // A shape that takes its fill and its line from the theme keeps naming the theme, so that

@@ -2213,6 +2213,10 @@ void lcl_dumpScrollbar(::tools::JsonWriter& rJsonWriter, const ScrollBar& rScrol
 
 void VclScrolledWindow::DumpAsPropertyTree(::tools::JsonWriter& rJsonWriter)
 {
+    // A disposed window has nothing to dump, as in vcl::Window::DumpAsPropertyTree.
+    if (isDisposed())
+        return;
+
     VclBin::DumpAsPropertyTree(rJsonWriter);
 
     rJsonWriter.put("user_managed_scrolling", m_bUserManagedScrolling);
@@ -3114,6 +3118,11 @@ VclScrolledWindow::~VclScrolledWindow()
 
 void VclDrawingArea::DumpAsPropertyTree(tools::JsonWriter& rJsonWriter)
 {
+    // As in vcl::Window::DumpAsPropertyTree, a disposed window has nothing to dump, and its
+    // size and painting would read its implementation, which is gone.
+    if (isDisposed())
+        return;
+
     Control::DumpAsPropertyTree(rJsonWriter);
     rJsonWriter.put("type", "drawingarea");
 

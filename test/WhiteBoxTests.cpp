@@ -960,14 +960,22 @@ void WhiteBoxTests::testAnonymization()
     LOK_ASSERT_EQUAL_STR("#1#8f8d95bd2a202d00#.odt", Anonymizer::anonymizeUrl(filenameTestx));
     LOK_ASSERT_EQUAL_STR("/path/to/#2#5c872b2d82ecc8a0#.ext", Anonymizer::anonymizeUrl(path));
     LOK_ASSERT_EQUAL_STR("http://localhost/owncloud/index.php/apps/richdocuments/wopi/files/"
-                         "#3#22c6f0caad277666#?access_token=Hn0zttjbwkvGWb5BHbDa5ArgTykJAyBl&"
+                         "#3#22c6f0caad277666#?access_token=<hidden>&"
                          "access_token_ttl=0&permission=edit",
                          Anonymizer::anonymizeUrl(plainUrl));
     LOK_ASSERT_EQUAL_STR(
         "http://localhost/owncloud/index.php/apps/richdocuments/wopi/files/736_ocgdpzbkm39u/"
-        "#4#294f0dfb18f6a80b#.odt?access_token=Hn0zttjbwkvGWb5BHbDa5ArgTykJAyBl&access_token_ttl=0&"
+        "#4#294f0dfb18f6a80b#.odt?access_token=<hidden>&access_token_ttl=0&"
         "permission=edit",
         Anonymizer::anonymizeUrl(fileUrl));
+
+    // The token is hidden wherever it is in the query, an empty one stays empty.
+    LOK_ASSERT_EQUAL_STR("/wopi/files/#5#cf7a9bd16e20e732#?testname=x&access_token=<hidden>",
+                         Anonymizer::anonymizeUrl("/wopi/files/1?testname=x&access_token=secret"));
+    LOK_ASSERT_EQUAL_STR(
+        "/wopi/files/#5#cf7a9bd16e20e732#?access_header=<hidden>&access_token=&permission=edit",
+        Anonymizer::anonymizeUrl("/wopi/files/1?access_header=Authorization%3A%20Basic%20abc"
+                                 "&access_token=&permission=edit"));
 
     anonymizationSalt = 0;
     Anonymizer::initialize(true, anonymizationSalt);
@@ -988,16 +996,45 @@ void WhiteBoxTests::testAnonymization()
 
     LOK_ASSERT_EQUAL(path, Anonymizer::anonymizeUrl(path));
 
+    // The token is hidden in a percent-encoded query too.
+    LOK_ASSERT_EQUAL_STR(
+        "/cool/http%3A%2F%2Fhost%2Fwopi%2Ffiles%2F1%3Faccess_token%3D<hidden>%26permission%3Dedit"
+        "/ws?WOPISrc=http%3A%2F%2Fhost%2Fwopi%2Ffiles%2F1&compat=/ws",
+        Anonymizer::hideAuthorization(
+            "/cool/http%3A%2F%2Fhost%2Fwopi%2Ffiles%2F1%3Faccess_token%3Dsecret%26permission%3Dedit"
+            "/ws?WOPISrc=http%3A%2F%2Fhost%2Fwopi%2Ffiles%2F1&compat=/ws"));
+    LOK_ASSERT_EQUAL_STR(
+        "/cool/http%3A%2F%2Fhost%2Fwopi%2Ffiles%2F1%3Faccess_token%3D<hidden>/ws",
+        Anonymizer::hideAuthorization(
+            "/cool/http%3A%2F%2Fhost%2Fwopi%2Ffiles%2F1%3Faccess_token%3Dsecret/ws"));
+    LOK_ASSERT_EQUAL_STR("/cool/http%3a%2f%2fhost%2fwopi%2ffiles%2f1%3faccess_token%3d<hidden>/ws",
+                         Anonymizer::hideAuthorization(
+                             "/cool/http%3a%2f%2fhost%2fwopi%2ffiles%2f1%3faccess_token%3dsecret/ws"));
+    LOK_ASSERT_EQUAL_STR("GET /wopi/files/1?access_token=<hidden> HTTP/1.1",
+                         Anonymizer::hideAuthorization(
+                             "GET /wopi/files/1?access_token=secret HTTP/1.1"));
+    LOK_ASSERT_EQUAL_STR("/cool/a%3Faccess_header%3D<hidden>%26access_token%3D<hidden>/ws",
+                         Anonymizer::hideAuthorization(
+                             "/cool/a%3Faccess_header%3Dbasic%26access_token%3Dsecret/ws"));
+    LOK_ASSERT_EQUAL_STR("?my_access_token=kept&access_token_ttl=0",
+                         Anonymizer::hideAuthorization("?my_access_token=kept&access_token_ttl=0"));
+
+    const std::string plainUrlHidden =
+        Util::replace(plainUrl, "Hn0zttjbwkvGWb5BHbDa5ArgTykJAyBl", "<hidden>");
+    const std::string fileUrlHidden =
+        Util::replace(fileUrl, "Hn0zttjbwkvGWb5BHbDa5ArgTykJAyBl", "<hidden>");
+
     const std::string urlAnonymized =
-        Util::replace(plainUrl, "736_ocgdpzbkm39u", "#3#f64fbe55134cd5f0#");
+        Util::replace(plainUrlHidden, "736_ocgdpzbkm39u", "#3#f64fbe55134cd5f0#");
     LOK_ASSERT_EQUAL(urlAnonymized, Anonymizer::anonymizeUrl(plainUrl));
     Anonymizer::mapAnonymized("736_ocgdpzbkm39u", "736_ocgdpzbkm39u");
-    LOK_ASSERT_EQUAL(plainUrl, Anonymizer::anonymizeUrl(plainUrl));
+    LOK_ASSERT_EQUAL(plainUrlHidden, Anonymizer::anonymizeUrl(plainUrl));
 
-    const std::string urlAnonymized2 = Util::replace(fileUrl, "secret", "#4#dcac6c9cae1b3b95#");
+    const std::string urlAnonymized2 =
+        Util::replace(fileUrlHidden, "secret", "#4#dcac6c9cae1b3b95#");
     LOK_ASSERT_EQUAL(urlAnonymized2, Anonymizer::anonymizeUrl(fileUrl));
     Anonymizer::mapAnonymized("secret", "736_ocgdpzbkm39u");
-    const std::string urlAnonymized3 = Util::replace(fileUrl, "secret", "736_ocgdpzbkm39u");
+    const std::string urlAnonymized3 = Util::replace(fileUrlHidden, "secret", "736_ocgdpzbkm39u");
     LOK_ASSERT_EQUAL(urlAnonymized3, Anonymizer::anonymizeUrl(fileUrl));
 }
 

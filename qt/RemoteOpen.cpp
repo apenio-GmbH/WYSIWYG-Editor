@@ -40,6 +40,9 @@
 #include <QLabel>
 #include <QMainWindow>
 #include <QMessageBox>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
 #include <QPointer>
 #include <QPushButton>
 #include <QSize>
@@ -50,9 +53,12 @@
 #include <QUrlQuery>
 #include <QUuid>
 #include <QVBoxLayout>
+#include <QWebEngineDownloadRequest>
 #include <QWebEngineFrame>
 #include <QWebEngineNewWindowRequest>
 #include <QWebEnginePage>
+#include <QWebEnginePermission>
+#include <QWebEngineProfile>
 #include <QWebEngineScript>
 #include <QWebEngineScriptCollection>
 #include <QWebEngineUrlRequestInfo>
@@ -60,6 +66,7 @@
 #include <QWebEngineUrlRequestJob>
 #include <QWebEngineView>
 
+#include <algorithm>
 #include <chrono>
 #include <functional>
 #include <map>
@@ -85,6 +92,7 @@ const char* PUT_CODA_PAGE_IN_SCRIPT = R"JS(
         messageUrl: config.messageUrl,
         settings: config.settings,
         accessToken: config.accessToken,
+        accessTokenTtl: config.accessTokenTtl,
     };
 
     const text = (response) => {
@@ -155,6 +163,9 @@ constexpr std::chrono::milliseconds EDITOR_CHECK_INTERVAL(50);
 /// 200 checks are 10 seconds.
 constexpr int EDITOR_CHECKS = 200;
 
+/// How long each request that asks the account for its sign-in provider may take.
+constexpr std::chrono::milliseconds PROVIDER_LOOKUP_TIMEOUT(10000);
+
 /// 2 MiB. The form Nextcloud posts for a document is about 5 KB.
 constexpr qsizetype MAX_FORM_BYTES = 2 * 1024 * 1024;
 
@@ -204,6 +215,21 @@ private:
     CloudAccountPage& _page;
 };
 
+/// A form the integrator posted into an editor frame.
+struct EditorForm
+{
+    QUrl url; ///< Where the form went, with the frame's id as the fragment.
+    QByteArray body;
+};
+
+/// The editor frame that CODA's page went into.
+struct EditorFrame
+{
+    QString id; ///< Names the session in the frame's messages.
+    QUrl origin; ///< The origin of the frame.
+    QByteArray parts; ///< The parts of a long message from the frame, so far.
+};
+
 /// A page in a cloud account window. It keeps the integrator's form posted for the document at
 /// load, and finds the editor's iframe the form went to. It injects a script there that builds
 /// CODA's editor page.
@@ -213,6 +239,8 @@ public:
     CloudAccountPage(const QUrl& accountUrl, QWebEngineProfile* profile, const QString& accountId,
                      QObject* parent);
     ~CloudAccountPage() override;
+
+    void open(const QUrl& accountUrl);
 
     const QUrl& integratorOrigin() const { return _integratorOrigin; }
     bool opensInServerEditor(QUrl const & origin) const;
@@ -227,7 +255,13 @@ protected:
 private:
     void openNewWindow(QWebEngineNewWindowRequest& request);
     void refuseRedirect(const QUrl& target);
-    void insertEmptyCoolPageScript();
+    void readProviderReplies(const QUrl& accountUrl, QNetworkAccessManager* network,
+                             const std::vector<QNetworkReply*>& replies);
+    void openSignInWindow(const QUrl& url);
+    void finishSignIn(const QUrl& url, bool ok);
+    void cancelSignIn();
+    void closeAfterCancelledSignIn();
+    void registerEmptyCoolPageScript();
     void findEditorFrame();
     void putCodaPageIn(QWebEngineFrame& frame);
     void useServerEditor(QString const & reason);
@@ -238,22 +272,29 @@ private:
     QUrl _integratorOrigin; ///< The origin of the account's first page.
     QString _accountId; ///< The id of the cloud account, or empty when the window has none.
     bool _firstPageLoaded = false;
-    QUrl _formUrl; ///< Where the kept form went, with the frame's id as the fragment.
-    QByteArray _form;
+    EditorForm _keptForm;
     QTimer _editorCheck;
     int _editorChecksLeft = 0;
-    QString _session; ///< Names the editor frame's session in its messages.
-    QUrl _frameOrigin; ///< The origin of the editor frame given the session.
-    // The kept form that the session's document came from, and where that form went (as the kept
-    // form is replaced as soon as the integrator posts the next one):
-    QUrl _sessionFormUrl;
-    QByteArray _sessionForm;
-    QByteArray _parts; ///< The parts of a long message from the frame, so far.
+    EditorFrame _frame;
     coda::DocumentData _document; ///< The document the editor frame shows.
     std::unique_ptr<Bridge> _bridge; ///< Takes the frame's messages. It refers to _document.
     bool _closeWaitsForSave = false; ///< A close of the window waits for the save under way.
     // The origins whose documents open in the server's own editor, with the reason of each:
     std::map<QString, QString> _serverEditorReasons;
+
+    // A sign-in at an identity provider runs in a sign-in window with this page's profile. Once
+    // back on the account's origin, the window closes and its last page loads in this page.
+    struct
+    {
+        QPointer<QWebEngineView> window; ///< Open while a sign-in on another site is under way.
+
+        /// The origin the account names as its sign-in provider, if any. open() asks the
+        /// account for it through WebFinger or discovery, before the first page loads.
+        /// acceptNavigationRequest() opens a script's navigation to it in the sign-in window.
+        /// Qt reports a script's navigation as a link click, so one to any other site opens in
+        /// the system browser. An HTTP redirect is checked by Uri::isSignInRequest instead.
+        QUrl provider;
+    } _signIn;
 };
 
 /// A cloud account window, which closes only after the editor frame's page saved its document:
@@ -274,6 +315,24 @@ private:
     QWidget * _notice;
     QLabel * _noticeText;
     std::function<void()> _dontShowNoticeAgain;
+};
+
+/// A page for a sign-in through another site, such as an identity provider. It shares the account
+/// window's profile, so the account window gets the cookies that the sign-in sets.
+class SignInPage : public QWebEnginePage
+{
+public:
+    SignInPage(const QUrl& accountOrigin, QWebEngineProfile* profile, QObject* parent);
+
+protected:
+    bool acceptNavigationRequest(const QUrl& url, NavigationType type, bool isMainFrame) override;
+    QStringList chooseFiles(FileSelectionMode mode, const QStringList& oldFiles,
+                            const QStringList& acceptedMimeTypes) override;
+
+private:
+    void refuseDownload(QWebEngineDownloadRequest* download);
+
+    QUrl _accountOrigin;
 };
 
 /// The pages with an editor frame, by the session of the frame.
@@ -396,6 +455,58 @@ void EditorFormInterceptor::interceptRequest(QWebEngineUrlRequestInfo& info)
     info.redirect(frameUrl);
 }
 
+SignInPage::SignInPage(const QUrl& accountOrigin, QWebEngineProfile* profile, QObject* parent)
+    : QWebEnginePage(profile, parent)
+    , _accountOrigin(accountOrigin)
+{
+    // A target="_blank" link or a window.open call on the provider's pages, such as a help
+    // page, opens in the system browser, as in the account window.
+    const auto openInBrowser = [](QWebEngineNewWindowRequest& request) {
+        openInSystemBrowser(request.requestedUrl());
+    };
+
+    const auto refusePermission = [](const QWebEnginePermission& permission) {
+        LOG_WRN("sign-in window: refused: a page asked for a permission");
+        permission.deny();
+    };
+
+    connect(this, &QWebEnginePage::newWindowRequested, this, openInBrowser);
+    connect(this, &QWebEnginePage::permissionRequested, this, refusePermission);
+    connect(profile, &QWebEngineProfile::downloadRequested, this, &SignInPage::refuseDownload);
+}
+
+bool SignInPage::acceptNavigationRequest(const QUrl& url, NavigationType /*type*/,
+                                         bool isMainFrame)
+{
+    const QUrl origin = originOf(url);
+    const bool isHttps = url.scheme() == "https";
+    const bool isAccountOrigin = origin == _accountOrigin;
+    if (!isMainFrame || isHttps || isAccountOrigin)
+        return true;
+
+    LOG_WRN("sign-in window: refused: " << origin.toString().toStdString()
+                                        << " is neither https nor the account's origin");
+    return false;
+}
+
+QStringList SignInPage::chooseFiles(FileSelectionMode /*mode*/, const QStringList& /*oldFiles*/,
+                                    const QStringList& /*acceptedMimeTypes*/)
+{
+    LOG_WRN("sign-in window: refused: a page asked for files");
+    return QStringList();
+}
+
+void SignInPage::refuseDownload(QWebEngineDownloadRequest* download)
+{
+    // The profile reports downloads from every page on it, the account
+    // window's too, so only the ones this page started are cancelled.
+    if (download->page() != this)
+        return;
+
+    LOG_WRN("sign-in window: refused: a page started a download");
+    download->cancel();
+}
+
 CloudAccountPage::CloudAccountPage(const QUrl& accountUrl, QWebEngineProfile* profile,
                                    const QString& accountId, QObject* parent)
     : QWebEnginePage(profile, parent)
@@ -403,7 +514,7 @@ CloudAccountPage::CloudAccountPage(const QUrl& accountUrl, QWebEngineProfile* pr
     , _accountId(accountId)
 {
     setUrlRequestInterceptor(new EditorFormInterceptor(*this));
-    insertEmptyCoolPageScript();
+    registerEmptyCoolPageScript();
 
     _editorCheck.setInterval(EDITOR_CHECK_INTERVAL);
     connect(&_editorCheck, &QTimer::timeout, this, &CloudAccountPage::findEditorFrame);
@@ -414,7 +525,7 @@ CloudAccountPage::CloudAccountPage(const QUrl& accountUrl, QWebEngineProfile* pr
 CloudAccountPage::~CloudAccountPage()
 {
     releaseParkedClose();
-    PagesBySession.erase(_session);
+    PagesBySession.erase(_frame.id);
 }
 
 /// A close that waits for the save under way stops waiting (as when a document tab is detached, the
@@ -507,7 +618,6 @@ void CloudAccountWindow::closeEvent(QCloseEvent * event) {
     QMainWindow::closeEvent(event);
 }
 
-/// TODO: A sign-in through another site, such as an identity provider, is refused too.
 bool CloudAccountPage::acceptNavigationRequest(const QUrl& url, NavigationType type,
                                                bool isMainFrame)
 {
@@ -515,18 +625,31 @@ bool CloudAccountPage::acceptNavigationRequest(const QUrl& url, NavigationType t
     if (!isMainFrame || !isOtherSite)
         return true;
 
-    if (type == NavigationTypeRedirect && !_firstPageLoaded)
+    const QUrl target = originOf(url);
+    const std::string from = _integratorOrigin.toString().toStdString();
+    const std::string to = target.toString().toStdString();
+    const bool isRedirect = type == NavigationTypeRedirect;
+    const bool isWithinSite = Uri::isWithinSite(from, to);
+    const bool isSignIn = Uri::isSignInRequest(url.toString().toStdString(), from);
+    const bool isProvider = !_signIn.provider.isEmpty() && target == _signIn.provider;
+    const bool isSignInRedirect = isRedirect && !isWithinSite && isSignIn;
+    const bool isProviderNavigation = !isRedirect && isProvider;
+    if (isSignInRedirect || isProviderNavigation)
     {
-        const QUrl target = originOf(url);
-        const std::string from = _integratorOrigin.toString().toStdString();
-        const std::string to = target.toString().toStdString();
-        if (!Uri::isWithinSite(from, to))
-        {
-            LOG_WRN("account window: refused: the account address redirects to another site");
-            QTimer::singleShot(0, this, [this, target]() { refuseRedirect(target); });
-            return false;
-        }
+        LOG_INF("account window: a sign-in on another site opens in a sign-in window");
+        QTimer::singleShot(0, this, [this, url]() { openSignInWindow(url); });
+        goto refuse;
+    }
 
+    if (isRedirect && !isWithinSite && !_firstPageLoaded)
+    {
+        LOG_WRN("account window: refused: the account address redirects to another site");
+        QTimer::singleShot(0, this, [this, target]() { refuseRedirect(target); });
+        return false;
+    }
+
+    if (isRedirect && !_firstPageLoaded)
+    {
         _integratorOrigin = target;
         LOG_INF("account window: the account address redirects within its site");
         return true;
@@ -536,14 +659,166 @@ bool CloudAccountPage::acceptNavigationRequest(const QUrl& url, NavigationType t
     {
         LOG_WRN("account window: refused: the window would leave the integrator's site for "
                 << url.toString(QUrl::RemoveUserInfo).toStdString());
-        return false;
+        goto refuse;
     }
 
     LOG_INF("account window: opening a link in the system browser");
     openInSystemBrowser(url);
-    // Qt WebEngine stops injecting the page's scripts after it refuses a link click.
-    QTimer::singleShot(0, this, &CloudAccountPage::insertEmptyCoolPageScript);
+
+refuse:
+    // Qt WebEngine drops the page's scripts after it refuses a link click, which includes a
+    // script's navigation, so the emptying script is registered again for the next document.
+    QTimer::singleShot(0, this, &CloudAccountPage::registerEmptyCoolPageScript);
     return false;
+}
+
+/// The account's first page loads only once the account has named its sign-in provider,
+/// as a page such as OpenCloud's starts a sign-in as soon as it loads.
+void CloudAccountPage::open(const QUrl& accountUrl)
+{
+    const std::string origin = _integratorOrigin.toString().toStdString();
+    const std::vector<std::string> addresses = Uri::signInProviderLookups(origin);
+    if (addresses.empty())
+    {
+        LOG_WRN("account window: the account's sign-in provider cannot be asked for");
+        load(accountUrl);
+        return;
+    }
+
+    auto* network = new QNetworkAccessManager(this);
+    std::vector<QNetworkReply*> replies;
+    for (const std::string& address : addresses)
+    {
+        QNetworkRequest request(QUrl(QString::fromStdString(address)));
+        request.setTransferTimeout(PROVIDER_LOOKUP_TIMEOUT);
+        request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                             QNetworkRequest::UserVerifiedRedirectPolicy);
+        QNetworkReply* reply = network->get(request);
+
+        const auto followWithinSite = [origin, reply](const QUrl& target) {
+            const std::string to = originOf(target).toString().toStdString();
+            if (!Uri::isWithinSite(origin, to))
+            {
+                LOG_WRN("account window: a sign-in provider lookup redirects to another site");
+                reply->abort();
+                return;
+            }
+
+            reply->redirectAllowed();
+        };
+
+        connect(reply, &QNetworkReply::redirected, this, followWithinSite);
+        replies.push_back(reply);
+    }
+
+    const auto readReplies = [this, accountUrl, network, replies]() {
+        readProviderReplies(accountUrl, network, replies);
+    };
+
+    for (QNetworkReply* reply : replies)
+        connect(reply, &QNetworkReply::finished, this, readReplies);
+}
+
+void CloudAccountPage::readProviderReplies(const QUrl& accountUrl, QNetworkAccessManager* network,
+                                           const std::vector<QNetworkReply*>& replies)
+{
+    // This runs as each reply finishes. It reads them once both have, in the order they were
+    // sent, so the WebFinger reply wins over the discovery document.
+    const bool isAllFinished = std::ranges::all_of(replies, &QNetworkReply::isFinished);
+    if (!isAllFinished)
+        return;
+
+    for (QNetworkReply* reply : replies)
+    {
+        const std::string provider = Uri::signInProviderOrigin(reply->readAll().toStdString());
+        if (provider.empty())
+            continue;
+
+        _signIn.provider = originOf(QUrl(QString::fromStdString(provider)));
+        LOG_INF("account window: the account's sign-in provider is " << provider);
+        break;
+    }
+
+    network->deleteLater();
+    load(accountUrl);
+}
+
+void CloudAccountPage::openSignInWindow(const QUrl& url)
+{
+    if (_signIn.window)
+    {
+        LOG_INF("account window: a sign-in window is open, raising it");
+        _signIn.window->raise();
+        _signIn.window->activateWindow();
+        return;
+    }
+
+    QWidget* window = QWebEngineView::forPage(this)->window();
+    auto* view = new QWebEngineView(window);
+    view->setWindowFlag(Qt::Window);
+    view->setAttribute(Qt::WA_DeleteOnClose);
+    view->setGeometry(window->geometry());
+
+    auto* page = new SignInPage(_integratorOrigin, profile(), view);
+    view->setPage(page);
+
+    const auto showHost = [view](const QUrl& current) {
+        const QString title = QObject::tr("Sign in - %1");
+        view->setWindowTitle(title.arg(current.host()));
+    };
+
+    const auto checkSignIn = [this, page](bool ok) {
+        finishSignIn(page->url(), ok);
+    };
+
+    connect(view, &QWebEngineView::urlChanged, view, showHost);
+    connect(page, &QWebEnginePage::loadFinished, this, checkSignIn);
+    connect(view, &QObject::destroyed, this, &CloudAccountPage::cancelSignIn);
+
+    LOG_INF("account window: opening a sign-in window");
+    _signIn.window = view;
+    view->load(url);
+    view->show();
+}
+
+void CloudAccountPage::finishSignIn(const QUrl& url, bool ok)
+{
+    const std::string from = _integratorOrigin.toString().toStdString();
+    const std::string to = originOf(url).toString().toStdString();
+    const bool isAccountSite = Uri::isWithinSite(from, to);
+    if (!ok || !isAccountSite)
+        return;
+
+    _integratorOrigin = originOf(url);
+
+    // After this, closing the sign-in window cancels nothing, and its later loads do nothing.
+    _signIn.window->disconnect(this);
+    _signIn.window->page()->disconnect(this);
+    _signIn.window->close();
+
+    // Loading would replace the page and the editor frame in it, with the document's unsaved edits.
+    const bool hasEditorFrame = findFrame(mainFrame(), _keptForm.url).has_value();
+    const bool isDocumentOpen = !_frame.id.isEmpty() && hasEditorFrame;
+    if (isDocumentOpen)
+    {
+        LOG_INF("account window: the sign-in is done, and the page with the open document stays");
+        return;
+    }
+
+    LOG_INF("account window: the sign-in is done, loading its page in the account window");
+    load(url);
+}
+
+void CloudAccountPage::cancelSignIn()
+{
+    if (_firstPageLoaded)
+    {
+        LOG_INF("account window: the sign-in window was closed before the sign-in was done");
+        return;
+    }
+
+    LOG_INF("account window: the sign-in was cancelled before the account opened");
+    QTimer::singleShot(0, this, &CloudAccountPage::closeAfterCancelledSignIn);
 }
 
 /// The window would stay empty, so it says why and closes.
@@ -551,15 +826,27 @@ void CloudAccountPage::refuseRedirect(const QUrl& target)
 {
     QWidget* window = QWebEngineView::forPage(this)->window();
     const QString title = QObject::tr("Account not opened");
-    const QString text = QObject::tr("%1 redirected to %2, so the account was not opened. Only a "
-                                     "redirect within the same site is followed.");
+    const QString text = QObject::tr("%1 redirected to %2, so the account was not opened.");
     const QString from = _integratorOrigin.toString();
 
     QMessageBox::warning(window, title, text.arg(from, target.toString()));
     window->close();
 }
 
-void CloudAccountPage::insertEmptyCoolPageScript()
+/// The window would stay empty, so it says why and closes.
+void CloudAccountPage::closeAfterCancelledSignIn()
+{
+    QWidget* window = QWebEngineView::forPage(this)->window();
+    const QString title = QObject::tr("Account not opened");
+    const QString text =
+        QObject::tr("The sign-in to %1 was cancelled, so the account was not opened.");
+    const QString origin = _integratorOrigin.toString();
+
+    QMessageBox::warning(window, title, text.arg(origin));
+    window->close();
+}
+
+void CloudAccountPage::registerEmptyCoolPageScript()
 {
     QWebEngineScript emptyCoolPage;
     emptyCoolPage.setSourceCode(QString::fromStdString(EditorFrameScripts::emptyCoolPageScript));
@@ -585,15 +872,14 @@ bool CloudAccountPage::opensInServerEditor(QUrl const & origin) const {
 
 void CloudAccountPage::keepForm(const QUrl& url, const QByteArray& form)
 {
-    _formUrl = url;
-    _form = form;
+    _keptForm = { .url = url, .body = form };
     _editorChecksLeft = EDITOR_CHECKS;
     _editorCheck.start();
 }
 
 void CloudAccountPage::findEditorFrame()
 {
-    std::optional<QWebEngineFrame> frame = findFrame(mainFrame(), _formUrl);
+    std::optional<QWebEngineFrame> frame = findFrame(mainFrame(), _keptForm.url);
     _editorChecksLeft--;
     const bool keepLooking = !frame && _editorChecksLeft > 0;
     if (keepLooking)
@@ -612,31 +898,31 @@ void CloudAccountPage::findEditorFrame()
 std::optional<QByteArray> CloudAccountPage::receiveMessage(const QUrl& origin, const QString& kind,
                                                            const QByteArray& message)
 {
-    if (origin != _frameOrigin)
+    if (origin != _frame.origin)
     {
         LOG_WRN("account window: refused: a message for the editor frame's session came from "
                 "another origin");
         return std::nullopt;
     }
 
-    const bool isOverLimit = _parts.size() + message.size() > MAX_MESSAGE_BYTES;
+    const bool isOverLimit = _frame.parts.size() + message.size() > MAX_MESSAGE_BYTES;
     if (isOverLimit)
     {
         LOG_WRN("account window: refused: a message from the editor frame is over "
                 << MAX_MESSAGE_BYTES << " bytes, more than one JS string holds");
-        _parts.clear();
+        _frame.parts.clear();
         return std::nullopt;
     }
 
     // A long message comes in parts, each but the last of the kind "part".
     if (kind == QStringLiteral("part"))
     {
-        _parts += message;
+        _frame.parts += message;
         return QByteArray();
     }
 
-    const QString whole = QString::fromUtf8(_parts + message);
-    _parts.clear();
+    const QString whole = QString::fromUtf8(_frame.parts + message);
+    _frame.parts.clear();
 
     if (kind == QStringLiteral("cool"))
     {
@@ -763,13 +1049,13 @@ std::optional<QByteArray> CloudAccountPage::callBridge(const QString& method,
 
 void CloudAccountPage::putCodaPageIn(QWebEngineFrame& frame)
 {
-    PagesBySession.erase(_session);
-    _parts.clear();
-    _session = QUuid::createUuid().toString(QUuid::Id128);
-    _frameOrigin = originOf(frame.url());
-    _sessionFormUrl = _formUrl;
-    _sessionForm = _form;
-    PagesBySession[_session] = this;
+    PagesBySession.erase(_frame.id);
+    _frame = {
+        .id = QUuid::createUuid().toString(QUuid::Id128),
+        .origin = originOf(frame.url()),
+        .parts = QByteArray(),
+    };
+    PagesBySession[_frame.id] = this;
     auto * window = dynamic_cast<CloudAccountWindow *>(QWebEngineView::forPage(this)->window());
     if (window) {
         window->hideNotice();
@@ -777,9 +1063,9 @@ void CloudAccountPage::putCodaPageIn(QWebEngineFrame& frame)
 
     // The page keeps the access token, because it opens /cool/collab itself.
     auto remoteInfo = std::make_shared<coda::RemoteDocInfo>();
-    remoteInfo->wopiSrc = QUrlQuery(_formUrl).queryItemValue("WOPISrc", QUrl::FullyDecoded);
-    remoteInfo->coolServer = _frameOrigin.toString();
-    remoteInfo->coolPath = _formUrl.path();
+    remoteInfo->wopiSrc = QUrlQuery(_keptForm.url).queryItemValue("WOPISrc", QUrl::FullyDecoded);
+    remoteInfo->coolServer = _frame.origin.toString();
+    remoteInfo->coolPath = _keptForm.url.path();
 
     releaseParkedClose();
     _bridge.reset();
@@ -796,11 +1082,15 @@ void CloudAccountPage::putCodaPageIn(QWebEngineFrame& frame)
     LOG_INF("account window: the editor frame's session has appDocId " << _document._appDocId);
 
     QJsonObject config;
-    config["formUrl"] = _formUrl.toString(QUrl::FullyEncoded);
-    config["accessToken"] = QString::fromStdString(EditorFrameForm::accessToken(
-        _formUrl.toString(QUrl::FullyEncoded).toStdString(), _form.toStdString()));
+    config["formUrl"] = _keptForm.url.toString(QUrl::FullyEncoded);
+    const std::string formUrl = _keptForm.url.toString(QUrl::FullyEncoded).toStdString();
+    const std::string form = _keptForm.body.toStdString();
+    const std::string accessToken = EditorFrameForm::accessToken(formUrl, form);
+    const std::string accessTokenTtl = EditorFrameForm::accessTokenTtl(formUrl, form);
+    config["accessToken"] = QString::fromStdString(accessToken);
+    config["accessTokenTtl"] = QString::fromStdString(accessTokenTtl);
     config["base"] = COOLLOCAL_BUNDLED_URL;
-    config["messageUrl"] = COOLLOCAL_MESSAGE_URL + "?session=" + _session;
+    config["messageUrl"] = COOLLOCAL_MESSAGE_URL + "?session=" + _frame.id;
 
     QJsonObject settings;
     for (const auto& [name, value] : coda::pageSettings(/*forDocument=*/true))
@@ -833,20 +1123,20 @@ void CloudAccountPage::useServerEditor(QString const & reason) {
         LOG_INF(
             "account window: no client document loading (" << reason.toStdString()
             << "), so the frame shows the server's own editor");
-        _serverEditorReasons[_frameOrigin.toString()] = reason;
-        showServerEditorNotice(_frameOrigin, reason);
+        _serverEditorReasons[_frame.origin.toString()] = reason;
+        showServerEditorNotice(_frame.origin, reason);
     }
-    PagesBySession.erase(_session);
-    _session.clear();
+    PagesBySession.erase(_frame.id);
+    _frame.id.clear();
     releaseParkedClose();
     _bridge.reset();
-    std::optional<QWebEngineFrame> frame = findFrame(mainFrame(), _sessionFormUrl);
+    std::optional<QWebEngineFrame> frame = findFrame(mainFrame(), _keptForm.url);
     if (!frame) {
         LOG_WRN("account window: the editor frame for the server's own editor is gone");
         return;
     }
     QJsonArray const arguments{
-        _sessionFormUrl.toString(QUrl::FullyEncoded), QString::fromLatin1(_sessionForm)};
+        _keptForm.url.toString(QUrl::FullyEncoded), QString::fromLatin1(_keptForm.body)};
     frame->runJavaScript(
         "(" + QString::fromStdString(EditorFrameScripts::serverEditorFormScript) + ")(..."
             + QString::fromUtf8(QJsonDocument(arguments).toJson(QJsonDocument::Compact)) + ')',
@@ -927,7 +1217,7 @@ void openRemoteFile(const QString& serverUrl, QWidget* /*parent*/, QWebEnginePro
     window->setView(view);
     QObject::connect(view, &QWebEngineView::titleChanged, window, &QWidget::setWindowTitle);
 
-    view->load(QUrl(serverUrl));
+    page->open(QUrl(serverUrl));
     window->show();
 }
 

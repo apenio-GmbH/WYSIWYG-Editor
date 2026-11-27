@@ -22,6 +22,9 @@
 
 #include <doc.hxx>
 
+class SfxViewShell;
+struct ImplSVEvent;
+
 namespace sw::sidebar
 {
 class AccessibilityCheckEntry final
@@ -36,7 +39,7 @@ private:
     std::shared_ptr<sfx::AccessibilityIssue> m_pAccessibilityIssue;
 
 public:
-    AccessibilityCheckEntry(weld::Container* pParent,
+    AccessibilityCheckEntry(weld::Container* pParent, SfxViewShell* pViewShell,
                             std::shared_ptr<sfx::AccessibilityIssue> const& pAccessibilityIssue);
 
     weld::Widget* get_widget() const { return m_xContainer.get(); }
@@ -74,11 +77,13 @@ private:
     DECL_LINK(ExpandHdl, weld::Expander&, void);
 
 public:
-    AccessibilityCheckLevel(weld::Box* pParent, cpo::uno::Reference<css::ui::XSidebar> xSidebar);
+    AccessibilityCheckLevel(weld::Box* pParent, SfxViewShell* pViewShell,
+                            cpo::uno::Reference<css::ui::XSidebar> xSidebar);
 
     void removeAllEntries();
 
     void addEntryForGroup(AccessibilityCheckGroups eGroup, std::vector<sal_Int32>& rIndices,
+                          SfxViewShell* pViewShell,
                           std::shared_ptr<sfx::AccessibilityIssue> const& pIssue);
 
     void show(size_t nGroupIndex);
@@ -114,6 +119,7 @@ private:
     sfx::AccessibilityIssueCollection m_aIssueCollection;
     void removeAllEntries();
     void populateIssues();
+    void schedulePopulateIssues();
 
     DECL_LINK(ExpandHdl, weld::Expander&, void);
     DECL_LINK(UpdateLinkButtonClicked, weld::LinkButton&, bool);
@@ -129,6 +135,7 @@ private:
     ::sfx2::sidebar::ControllerItem maA11yCheckController;
     sal_Int32 mnIssueCount;
     bool mbAutomaticCheckEnabled;
+    ImplSVEvent* mpPopulateIssuesEvent;
 };
 
 } //end of namespace sw::sidebar

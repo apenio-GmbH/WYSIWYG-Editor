@@ -408,24 +408,17 @@ class Socket {
 			this._map.options.docParams.access_token_ttl as string,
 		);
 		if (this._map.options.docParams.access_token && ttl) {
-			const tokenExpiryWarning = 900 * 1000; // Warn when 15 minutes remain
-			const delayMs = ttl - Date.now() - tokenExpiryWarning;
-			if (delayMs > 0) {
-				this._accessTokenExpireTimeout = setTimeout(
-					this._sessionExpiredWarning.bind(this),
-					delayMs,
-				);
-			} else {
-				// Token is already inside the 15-minute warning window (or has
-				// expired). Fire immediately; _sessionExpiredWarning picks the
-				// right "expiring" vs "expired" message based on ttl - now().
-				this._sessionExpiredWarning();
-				// Retrigger every 2 minutes, as a reminder.
-				this._accessTokenExpireTimeout = setTimeout(
-					this.resetTokenExpiryTimer.bind(this),
-					2 * 60 * 1000,
-				);
-			}
+			const fifteenMinutes = 15 * 60 * 1000;
+			const remainingMs = ttl - Date.now();
+			const warningDelay = remainingMs - fifteenMinutes;
+
+			// A token shorter than 15 minutes is renewed when a quarter of it is left.
+			const quarterLeftDelay = (remainingMs * 3) / 4;
+			const delayMs = warningDelay > 0 ? warningDelay : quarterLeftDelay;
+			this._accessTokenExpireTimeout = setTimeout(
+				this._sessionExpiredWarning.bind(this),
+				delayMs,
+			);
 		}
 	}
 
@@ -824,7 +817,10 @@ class Socket {
 				window.errorMessages.sessionexpired
 			:	window.errorMessages.sessionexpiry;
 		const timerepr = Util.humanizeDuration(remainingMs, 1);
-		this._map.fire('warn', { msg: expirymsg.replace('{time}', timerepr) });
+
+		// The user is warned only when the host left the first request without a new token.
+		if (this._accessTokenExpireWarningCount > 0)
+			this._map.fire('warn', { msg: expirymsg.replace('{time}', timerepr) });
 
 		// Notify the host so it can refresh the token programmatically.
 		this._map.fire('postMessage', {
@@ -1629,6 +1625,14 @@ class Socket {
 			});
 		} else if (textMsg.startsWith('presetconfigid:')) {
 			app.presetConfigId = textMsg.substring('presetconfigid:'.length).trim();
+		} else if (textMsg.startsWith('localeditors:')) {
+			const previous = app.localEditorNames || [];
+			app.localEditorNames = JSON.parse(
+				textMsg.substring('localeditors:'.length),
+			);
+			// A view that has its first permission already keeps its mode:
+			if (this._map._permission !== undefined)
+				this._map._onLocalEditorsChanged(previous);
 		} else if (textMsg.startsWith('userpresetsapplied:')) {
 			app.userPresetsApplied =
 				textMsg.substring('userpresetsapplied:'.length).trim() === 'true';

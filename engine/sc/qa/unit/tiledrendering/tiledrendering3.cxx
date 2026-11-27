@@ -41,6 +41,8 @@
 #include <svl/zformat.hxx>
 #include <COKit/COKit.hxx>
 #include <vcl/scheduler.hxx>
+#include <vcl/jsdialog/executor.hxx>
+#include <vcl/svapp.hxx>
 #include <comphelper/kit.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/dispatchcommand.hxx>
@@ -4919,6 +4921,269 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testExportAsksToRetypeSheetPassword)
     aRetyped.setPassword(u"Hello"_ustr);
     pDoc->SetTabProtection(0, &aRetyped);
     CPPUNIT_ASSERT(!pModelObj->exportRaisesDialog(u"calc8"_ustr));
+}
+
+namespace
+{
+/// Selects rRange, like $A$1:$C$1, in the current view.
+void lcl_selectRange(const cpo::uno::Reference<css::lang::XComponent>& xComponent,
+                     const OUString& rRange)
+{
+    unotest::MacrosTest::dispatchCommand(xComponent, u".uno:GoToCell"_ustr,
+                                         { comphelper::makePropertyValue(u"ToPoint"_ustr, rRange) });
+}
+
+/// The Kit id of the dialog that is open, or an empty string.
+OUString lcl_getOpenDialogId()
+{
+    OUString sDialogId;
+    for (vcl::Window* pWindow = Application::GetFirstTopLevelWindow(); pWindow;
+         pWindow = Application::GetNextTopLevelWindow(pWindow))
+    {
+        vcl::Window* pDialog = pWindow->GetWindow(GetWindowType::Client);
+        if (pDialog && pDialog->IsDialog())
+            sDialogId = OUString::number(static_cast<sal_uInt64>(pDialog->GetKitWindowId()));
+    }
+    return sDialogId;
+}
+}
+
+// A paste into a selection smaller than the copied range asks whether to paste anyway, and
+// pastes what was on the clipboard when it was asked for, even after a later copy.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testPasteBeyondSelectionAsksAsync)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScTabViewShell* pView = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pView);
+    // A view with a client answers dialogs.
+    ScTestViewCallback aView;
+    ScDocument* pDoc = pModelObj->GetDocument();
+    pDoc->SetString(ScAddress(0, 0, 0), u"a"_ustr);
+    pDoc->SetString(ScAddress(1, 0, 0), u"b"_ustr);
+    pDoc->SetString(ScAddress(2, 0, 0), u"c"_ustr);
+    pDoc->SetString(ScAddress(4, 0, 0), u"x"_ustr);
+
+    // Given A1:C1 on the clipboard and A3:B4 selected,
+    lcl_selectRange(mxComponent, u"$A$1:$C$1"_ustr);
+    dispatchCommand(mxComponent, u".uno:Copy"_ustr, {});
+    lcl_selectRange(mxComponent, u"$A$3:$B$4"_ustr);
+
+    // when pasting,
+    dispatchCommand(mxComponent, u".uno:Paste"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+
+    // then the paste asks and returns before the answer. Without the accompanying fix in place,
+    // the question waited for its answer in a nested main loop, and the dispatch never returned.
+    const OUString sDialogId = lcl_getOpenDialogId();
+    CPPUNIT_ASSERT(!sDialogId.isEmpty());
+    CPPUNIT_ASSERT(pDoc->GetString(ScAddress(0, 2, 0)).isEmpty());
+
+    // When E1 is copied before the answer,
+    vcl::Window* pWin = pView->GetViewData().GetActiveWin();
+    // The waiting paste keeps the asked clipboard object alive, so its address stays unique.
+    const css::datatransfer::XTransferable2* pAsked = ScTabViewShell::GetClipData(pWin).get();
+    pView->CopyToClip(nullptr, ScRangeList(ScRange(4, 0, 0)), false);
+    CPPUNIT_ASSERT(ScTabViewShell::GetClipData(pWin).get() != pAsked);
+
+    // and the answer is Yes,
+    StringMap aYes{ { u"type"_ustr, u"responsebutton"_ustr },
+                    { u"cmd"_ustr, u"click"_ustr },
+                    { u"data"_ustr, OUString::number(RET_YES) } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"yes"_ustr, aYes));
+    Scheduler::ProcessEventsToIdle();
+
+    // then A1:C1 is pasted, beyond the selection up to column C.
+    CPPUNIT_ASSERT_EQUAL(u"a"_ustr, pDoc->GetString(ScAddress(0, 2, 0)));
+    CPPUNIT_ASSERT_EQUAL(u"b"_ustr, pDoc->GetString(ScAddress(1, 2, 0)));
+    CPPUNIT_ASSERT_EQUAL(u"c"_ustr, pDoc->GetString(ScAddress(2, 2, 0)));
+    CPPUNIT_ASSERT(lcl_getOpenDialogId().isEmpty());
+}
+
+// A paste that asks whether to paste beyond the selection pastes nothing after a No.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testPasteBeyondSelectionNo)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScTabViewShell* pView = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pView);
+    ScTestViewCallback aView;
+    ScDocument* pDoc = pModelObj->GetDocument();
+    pDoc->SetString(ScAddress(0, 0, 0), u"a"_ustr);
+    pDoc->SetString(ScAddress(1, 0, 0), u"b"_ustr);
+    pDoc->SetString(ScAddress(2, 0, 0), u"c"_ustr);
+
+    lcl_selectRange(mxComponent, u"$A$1:$C$1"_ustr);
+    dispatchCommand(mxComponent, u".uno:Copy"_ustr, {});
+    lcl_selectRange(mxComponent, u"$A$3:$B$4"_ustr);
+    dispatchCommand(mxComponent, u".uno:Paste"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    const OUString sDialogId = lcl_getOpenDialogId();
+    CPPUNIT_ASSERT(!sDialogId.isEmpty());
+
+    StringMap aNo{ { u"type"_ustr, u"responsebutton"_ustr },
+                   { u"cmd"_ustr, u"click"_ustr },
+                   { u"data"_ustr, OUString::number(RET_NO) } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"no"_ustr, aNo));
+    Scheduler::ProcessEventsToIdle();
+
+    CPPUNIT_ASSERT(pDoc->GetString(ScAddress(0, 2, 0)).isEmpty());
+    CPPUNIT_ASSERT(pDoc->GetString(ScAddress(2, 2, 0)).isEmpty());
+    CPPUNIT_ASSERT(lcl_getOpenDialogId().isEmpty());
+}
+
+// Paste Special posts the paste after its dialog closes. When the view is closed before the
+// posted paste runs, the paste is dropped.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testPasteSpecialAfterViewClosed)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScTestViewCallback aView1;
+    const int nView1 = KitHelper::getCurrentView();
+    ScDocument* pDoc = pModelObj->GetDocument();
+    pDoc->SetString(ScAddress(0, 0, 0), u"a"_ustr);
+
+    // Given a second view, which copied A1 and has C3 selected,
+    KitHelper::createView();
+    const int nView2 = KitHelper::getCurrentView();
+    {
+        // The view is destroyed before this callback, which leaves the view's listener alone.
+        ScTestViewCallback aView2(/*bDeleteListenerOnDestruct*/ false);
+        pModelObj->initializeForTiledRendering({});
+        // Each view has its own clipboard.
+        lcl_selectRange(mxComponent, u"$A$1"_ustr);
+        dispatchCommand(mxComponent, u".uno:Copy"_ustr, {});
+        lcl_selectRange(mxComponent, u"$C$3"_ustr);
+
+        // when Paste Special is confirmed there,
+        dispatchCommand(mxComponent, u".uno:PasteSpecial"_ustr, {});
+        const OUString sDialogId = lcl_getOpenDialogId();
+        CPPUNIT_ASSERT(!sDialogId.isEmpty());
+        StringMap aOk{ { u"type"_ustr, u"responsebutton"_ustr },
+                       { u"cmd"_ustr, u"click"_ustr },
+                       { u"data"_ustr, OUString::number(RET_OK) } };
+        CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"ok"_ustr, aOk));
+
+        // and the view is closed before the posted paste runs,
+        KitHelper::destroyView(nView2);
+    }
+    KitHelper::setView(nView1);
+    // then the paste is dropped. Without the accompanying fix in place, the posted paste used
+    // the freed view.
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(pDoc->GetString(ScAddress(2, 2, 0)).isEmpty());
+}
+
+// Paste Special posts the paste after its dialog closes, and the posted paste finds its view.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testPasteSpecialPostedPaste)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScTestViewCallback aView;
+    ScDocument* pDoc = pModelObj->GetDocument();
+    pDoc->SetString(ScAddress(0, 0, 0), u"a"_ustr);
+    lcl_selectRange(mxComponent, u"$A$1"_ustr);
+    dispatchCommand(mxComponent, u".uno:Copy"_ustr, {});
+    lcl_selectRange(mxComponent, u"$C$3"_ustr);
+
+    dispatchCommand(mxComponent, u".uno:PasteSpecial"_ustr, {});
+    const OUString sDialogId = lcl_getOpenDialogId();
+    CPPUNIT_ASSERT(!sDialogId.isEmpty());
+    StringMap aOk{ { u"type"_ustr, u"responsebutton"_ustr },
+                   { u"cmd"_ustr, u"click"_ustr },
+                   { u"data"_ustr, OUString::number(RET_OK) } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"ok"_ustr, aOk));
+    CPPUNIT_ASSERT(pDoc->GetString(ScAddress(2, 2, 0)).isEmpty());
+
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(u"a"_ustr, pDoc->GetString(ScAddress(2, 2, 0)));
+}
+
+// Clone Formatting over a selection smaller than the brush asks whether to paste beyond it,
+// and pastes the formats after a Yes.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCloneFormattingBeyondSelectionAsksAsync)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScTestViewCallback aView;
+    ScDocument* pDoc = pModelObj->GetDocument();
+    lcl_selectRange(mxComponent, u"$A$3"_ustr);
+    const Point aA3 = aView.m_aCellCursorBounds.Center();
+    lcl_selectRange(mxComponent, u"$B$4"_ustr);
+    const Point aB4 = aView.m_aCellCursorBounds.Center();
+
+    // Given bold A1:C1 picked up by the brush,
+    lcl_selectRange(mxComponent, u"$A$1:$C$1"_ustr);
+    dispatchCommand(mxComponent, u".uno:Bold"_ustr, {});
+    dispatchCommand(mxComponent, u".uno:FormatPaintbrush"_ustr,
+                    { comphelper::makePropertyValue(u"PersistentCopy"_ustr, false) });
+
+    // when the brush is dragged over A3:B4,
+    pModelObj->postMouseEvent(COKitMouseEventType::BUTTONDOWN, aA3.getX(), aA3.getY(), 1,
+                              MOUSE_LEFT, 0);
+    pModelObj->postMouseEvent(COKitMouseEventType::MOVE, aB4.getX(), aB4.getY(), 1, MOUSE_LEFT,
+                              0);
+    pModelObj->postMouseEvent(COKitMouseEventType::BUTTONUP, aB4.getX(), aB4.getY(), 1,
+                              MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+
+    // then it asks and returns before the answer. Without the accompanying fix in place, the
+    // question waited for its answer in a nested main loop, and the mouse event never returned.
+    const OUString sDialogId = lcl_getOpenDialogId();
+    CPPUNIT_ASSERT(!sDialogId.isEmpty());
+    CPPUNIT_ASSERT_EQUAL(WEIGHT_NORMAL,
+                         pDoc->GetPattern(ScAddress(2, 2, 0))->GetItem(ATTR_FONT_WEIGHT).GetWeight());
+
+    // And after a Yes, the formats reach column C.
+    StringMap aYes{ { u"type"_ustr, u"responsebutton"_ustr },
+                    { u"cmd"_ustr, u"click"_ustr },
+                    { u"data"_ustr, OUString::number(RET_YES) } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"yes"_ustr, aYes));
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(WEIGHT_BOLD,
+                         pDoc->GetPattern(ScAddress(2, 2, 0))->GetItem(ATTR_FONT_WEIGHT).GetWeight());
+}
+
+// A clip that holds the origin of an array formula but cuts through the formula, pasted into a
+// smaller selection, asks before the paste changes anything, and pastes the whole formula and
+// the other cells after a Yes.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testPasteArrayOriginBeyondSelectionAsksFirst)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScTestViewCallback aView;
+    ScDocument* pDoc = pModelObj->GetDocument();
+    ScMarkData aMark(pDoc->GetSheetLimits());
+    aMark.SelectOneTable(0);
+    pDoc->InsertMatrixFormula(0, 0, 1, 1, aMark, u"=1+1"_ustr);
+    pDoc->SetString(ScAddress(2, 0, 0), u"c"_ustr);
+
+    // Given A1:C1 on the clipboard, with the origin of an array formula in A1:B2, and A3:B4
+    // selected,
+    lcl_selectRange(mxComponent, u"$A$1:$C$1"_ustr);
+    dispatchCommand(mxComponent, u".uno:Copy"_ustr, {});
+    lcl_selectRange(mxComponent, u"$A$3:$B$4"_ustr);
+    SfxUndoManager* pUndoMgr = pDoc->GetUndoManager();
+    const size_t nUndoCount = pUndoMgr->GetUndoActionCount();
+
+    // when pasting,
+    dispatchCommand(mxComponent, u".uno:Paste"_ustr, {});
+
+    // then the paste asks before it changes anything: no list action is left open and nothing
+    // is undoable. Without the accompanying fix in place, the question came after the paste
+    // opened its list action, and waited for its answer in a nested main loop.
+    const OUString sDialogId = lcl_getOpenDialogId();
+    CPPUNIT_ASSERT(!sDialogId.isEmpty());
+    CPPUNIT_ASSERT(!pUndoMgr->IsInListAction());
+    CPPUNIT_ASSERT_EQUAL(nUndoCount, pUndoMgr->GetUndoActionCount());
+    CPPUNIT_ASSERT(pDoc->GetString(ScAddress(2, 2, 0)).isEmpty());
+
+    // And after a Yes, the formula and C1 are pasted.
+    StringMap aYes{ { u"type"_ustr, u"responsebutton"_ustr },
+                    { u"cmd"_ustr, u"click"_ustr },
+                    { u"data"_ustr, OUString::number(RET_YES) } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"yes"_ustr, aYes));
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(pDoc->GetFormulaCell(ScAddress(0, 2, 0)));
+    CPPUNIT_ASSERT_EQUAL(u"c"_ustr, pDoc->GetString(ScAddress(2, 2, 0)));
+    // The paste is one closed undo action.
+    CPPUNIT_ASSERT(!pUndoMgr->IsInListAction());
+    CPPUNIT_ASSERT_EQUAL(nUndoCount + 1, pUndoMgr->GetUndoActionCount());
+    CPPUNIT_ASSERT(lcl_getOpenDialogId().isEmpty());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

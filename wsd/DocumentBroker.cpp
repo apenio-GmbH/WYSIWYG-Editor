@@ -245,6 +245,21 @@ constexpr std::chrono::seconds UnlockRetryBudget(10);
 
 /// How long to pause between those attempts.
 constexpr std::chrono::microseconds UnlockRetryDelay(std::chrono::milliseconds(500));
+
+#if !MOBILEAPP
+std::string localEditorsMessage(std::set<std::string> const & names) {
+    std::string message = "localeditors: [";
+    bool first = true;
+    for (auto const & name: names) {
+        if (!first) {
+            message += ',';
+        }
+        first = false;
+        message += '"' + JsonUtil::escapeJSONValue(name) + '"';
+    }
+    return message + ']';
+}
+#endif
 }
 
 void DocumentBroker::setBrokerFactory(BrokerFactory factory)
@@ -548,6 +563,7 @@ void DocumentBroker::pollThread()
 #if !MOBILEAPP
         capPollTimeout(nextAccessCheck());
         capPollTimeout(_userConfigUploadDue);
+        capPollTimeout(_localEditorsExpiry);
 #endif
         if (_lockCtx)
             capPollTimeout(_lockCtx->nextRefresh());
@@ -611,6 +627,12 @@ void DocumentBroker::pollThread()
         if (_userConfigUploadDue != std::chrono::steady_clock::time_point() &&
             now >= _userConfigUploadDue)
             flushUserConfigUpload();
+
+        if (_localEditorsExpiry != std::chrono::steady_clock::time_point()
+            && now >= _localEditorsExpiry)
+        {
+            sendLocalEditors(findLocalEditors(_docKey));
+        }
 
         // A parked session that nobody claimed goes the way a closed one does. This runs before the
         // branches that skip to the next pass, as a passed deadline keeps the poll from sleeping.
@@ -1343,7 +1365,8 @@ bool DocumentBroker::download(
 
     const std::string sessionId = session ? session->getId() : "000";
     LOG_INF("Loading [" << _docKey << "] for session [" << sessionId << "] in jail [" << jailId
-                        << "] from URI [" << uriPublic.toString() << ']');
+                        << "] from URI [" << Anonymizer::anonymizeUrl(uriPublic.toString())
+                        << ']');
 
     {
         bool result = false;
@@ -1542,7 +1565,8 @@ bool DocumentBroker::download(
     const StorageBase::FileInfo fileInfo = _storage->getFileInfo();
     if (!fileInfo.isValid())
     {
-        LOG_ERR("Invalid fileinfo for URI [" << uriPublic.toString() << ']');
+        LOG_ERR("Invalid fileinfo for URI [" << Anonymizer::anonymizeUrl(uriPublic.toString())
+                                             << ']');
         return false;
     }
 
@@ -5670,6 +5694,10 @@ std::size_t DocumentBroker::addSession(const std::shared_ptr<ClientSession>& ses
                                                username, canWrite);
                 });
         }
+
+        // A user who can edit hears of those who edit a local copy, also of none (so that the page
+        // starts viewing while there are any, also when it joins again after a reload):
+        sendLocalEditors(*session);
 #endif
 
         return count;
@@ -5677,7 +5705,7 @@ std::size_t DocumentBroker::addSession(const std::shared_ptr<ClientSession>& ses
     catch (const StorageSpaceLowException& exc)
     {
         LOG_ERR("Out of storage while loading document with URI ["
-                << session->getPublicUri().toString() << ']');
+                << Anonymizer::anonymizeUrl(session->getPublicUri().toString()) << ']');
 
         // We use the same message as is sent when some of cool's own locations are full,
         // even if in this case it might be a totally different location (file system, or
@@ -5928,6 +5956,30 @@ std::size_t DocumentBroker::removeSession(const std::shared_ptr<ClientSession>& 
 
     return _sessions.size();
 }
+
+#if !MOBILEAPP
+
+void DocumentBroker::sendLocalEditors(ClientSession & session) {
+    ASSERT_CORRECT_THREAD();
+    if (COOLWSD::ClientDocumentLoadingEnabled && !session.isReadOnly()) {
+        LocalEditors const editors = findLocalEditors(_docKey);
+        _localEditorsExpiry = editors.expiry;
+        session.sendTextFrame(localEditorsMessage(editors.names));
+    }
+}
+
+void DocumentBroker::sendLocalEditors(LocalEditors const & editors) {
+    ASSERT_CORRECT_THREAD();
+    _localEditorsExpiry = editors.expiry;
+    std::string const message = localEditorsMessage(editors.names);
+    for (auto const & pair: _sessions) {
+        if (!pair.second->isReadOnly()) {
+            pair.second->sendTextFrame(message);
+        }
+    }
+}
+
+#endif
 
 void DocumentBroker::pushSessionsToCollabBroker()
 {
@@ -6722,9 +6774,9 @@ std::shared_ptr<ClientSession> DocumentBroker::findSessionByViewId(int viewId) c
 }
 
 #if !MOBILEAPP
-void DocumentBroker::setRemoteDocumentSource(const RemoteLink& link)
+void DocumentBroker::setRemoteDocumentSources(const std::vector<RemoteLinkRegistration>& links)
 {
-    _remoteLinks.setSource(*this, link);
+    _remoteLinks.setSources(*this, links);
 }
 
 void DocumentBroker::setRemoteDocumentNamedSources(std::vector<std::string> names,
@@ -6781,13 +6833,8 @@ bool DocumentBroker::registerRemoteDocumentLinks(const std::string& oneTimeToken
         if ((!byOneTimeToken && !byAccessToken) || !it.second->canChangeDocument())
             continue;
 
-        // The token is recorded first, so the list this view gets for the new source names
-        // the document from the start.
         for (const RemoteLinkRegistration& link : links)
-        {
             setRemoteDocumentViewToken(it.first, link.wopiSrc, link.accessToken);
-            setRemoteDocumentSource(link);
-        }
 
         // Consume the one-time token and hand the view its next one.
         if (byOneTimeToken)
@@ -6795,6 +6842,12 @@ bool DocumentBroker::registerRemoteDocumentLinks(const std::string& oneTimeToken
 
         registered = true;
     }
+
+    // The tokens of every view the request names are recorded first, so the list each of them
+    // gets for a new source names the document from the start, and only the other views ask
+    // their storage for it.
+    if (registered)
+        setRemoteDocumentSources(links);
 
     return registered;
 }
@@ -7074,8 +7127,8 @@ void DocumentBroker::uploadPresetsToWopiHost(bool bPersisted)
     // A relative URI has no host to send the request to.
     if (uploadBaseUri.isRelative())
     {
-        LOG_WRN("Not uploading presets: WOPI base URL [" << uploadBaseUri.toString()
-                                                         << "] is relative");
+        LOG_WRN("Not uploading presets: WOPI base URL ["
+                << Anonymizer::anonymizeUrl(uploadBaseUri.toString()) << "] is relative");
         return;
     }
 
@@ -7230,9 +7283,15 @@ std::string DocumentBroker::getDownloadURL(const std::string& downloadId)
 {
     auto found = _registeredDownloadLinks.find(downloadId);
     if (found != _registeredDownloadLinks.end())
-        return found->second;
+        return found->second.url;
 
     return std::string();
+}
+
+bool DocumentBroker::isConvertedDownload(const std::string& downloadId) const
+{
+    auto found = _registeredDownloadLinks.find(downloadId);
+    return found != _registeredDownloadLinks.end() && found->second.converted;
 }
 
 void DocumentBroker::unregisterDownloadId(const std::string& downloadId)
@@ -7402,8 +7461,8 @@ bool DocumentBroker::handleInput(const std::shared_ptr<Message>& message)
         }
         else if (message->firstTokenMatches("registerdownload:"))
         {
-            LOG_CHECK_RET(message->tokens().size() == 4, false);
-            std::string downloadid, url, clientId;
+            LOG_CHECK_RET(message->tokens().size() == 5, false);
+            std::string downloadid, url, clientId, source;
             LOG_CHECK_RET(COOLProtocol::getTokenString((*message)[1], "downloadid", downloadid) &&
                               !downloadid.empty(),
                           false);
@@ -7412,6 +7471,9 @@ bool DocumentBroker::handleInput(const std::shared_ptr<Message>& message)
                           false);
             LOG_CHECK_RET(COOLProtocol::getTokenString((*message)[3], "clientid", clientId) &&
                               !clientId.empty(),
+                          false);
+            LOG_CHECK_RET(COOLProtocol::getTokenString((*message)[4], "source", source) &&
+                              (source == "downloadas" || source == "export"),
                           false);
 
             const std::string decoded = Uri::decode(url);
@@ -7444,7 +7506,7 @@ bool DocumentBroker::handleInput(const std::shared_ptr<Message>& message)
                 }
             }
 
-            _registeredDownloadLinks[downloadid] = std::move(url);
+            _registeredDownloadLinks[downloadid] = { std::move(url), source == "downloadas" };
         }
         else if (message->firstTokenMatches("traceevent:"))
         {
@@ -9251,6 +9313,13 @@ void DocumentBroker::dumpState(std::ostream& os)
     else
         os << "none";
 #if !MOBILEAPP
+    os << "\n  localEditorsExpiry: ";
+    if (_localEditorsExpiry != std::chrono::steady_clock::time_point()) {
+        os << "in "
+           << std::chrono::duration_cast<std::chrono::milliseconds>(_localEditorsExpiry - now);
+    } else {
+        os << "none";
+    }
     os << "\n  labelGeneration: " << _labelGeneration;
     os << "\n  labelGenerationInSave: " << _labelGenerationInSave;
     os << "\n  labelGenerationSaved: " << _labelGenerationSaved;

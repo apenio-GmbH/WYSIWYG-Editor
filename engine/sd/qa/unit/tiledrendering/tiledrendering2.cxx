@@ -51,6 +51,7 @@
 #include <svl/undo.hxx>
 #include <svx/svdhdl.hxx>
 #include <svx/svdograf.hxx>
+#include <svx/svdorect.hxx>
 #include <svx/svdoole2.hxx>
 #include <sfx2/ipclient.hxx>
 #include <com/sun/star/embed/EmbedVerbs.hpp>
@@ -88,6 +89,7 @@
 #include <set>
 
 #include <DrawDocShell.hxx>
+#include <DrawViewShell.hxx>
 #include <SlideSectionManager.hxx>
 #include <View.hxx>
 #include <ViewShell.hxx>
@@ -168,6 +170,51 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSidebarLayoutsKeptOnViewSwitch)
     CPPUNIT_ASSERT_EQUAL(0, aView1.m_aJSDialogSelectCounts["layoutpanel_icons"]);
 }
 
+namespace
+{
+/// Describes what the view does with a click at rPos, for a test that fails on CI only.
+std::string lcl_describeClick(sd::ViewShell& rViewShell, const SdrObject& rShape, const Point& rPos)
+{
+    SdrView* pView = rViewShell.GetView();
+    sd::Window* pWindow = rViewShell.GetActiveWindow();
+    const rtl::Reference<sd::FuPoor>& xFunction = rViewShell.GetCurrentFunction();
+    auto pDrawViewShell = dynamic_cast<sd::DrawViewShell*>(&rViewShell);
+    SdrPageView* pPageView = nullptr;
+    const SdrObject* pHit = pView->PickObj(rPos, pView->getHitTolLog(), pPageView);
+    const char* pHitName = pHit == &rShape ? "the shape" : "nothing";
+    if (pHit && pHit != &rShape)
+        pHitName = "another object";
+    std::ostringstream aState;
+    aState << "function slot ";
+    aState << (xFunction.is() ? OString::number(xFunction->GetSlotID()) : "none"_ostr);
+    aState << ", focus " << pWindow->HasFocus();
+    aState << ", marked objects " << pView->GetMarkedObjectList().GetMarkCount();
+    aState << ", shape marked " << pView->IsObjMarked(&rShape);
+    aState << ", action " << pView->IsAction();
+    aState << ", text edit " << pView->IsTextEdit();
+    aState << ", input locked " << (pDrawViewShell && pDrawViewShell->IsInputLocked());
+    aState << ", map mode " << pWindow->IsMapModeEnabled();
+    aState << ", click maps to " << pWindow->PixelToLogic(rPos);
+    aState << ", hit " << pHitName;
+    aState << ", shape " << rShape.GetSnapRect();
+    return aState.str();
+}
+
+struct ClickProbe
+{
+    sd::ViewShell* pViewShell;
+    const SdrObject* pShape;
+    Point aPos;
+    std::string aState = "never ran";
+};
+
+void lcl_probeClick(void* pInstance, void*)
+{
+    auto pProbe = static_cast<ClickProbe*>(pInstance);
+    pProbe->aState = lcl_describeClick(*pProbe->pViewShell, *pProbe->pShape, pProbe->aPos);
+}
+}
+
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSidebarFieldCommitsBeforeTextEdit)
 {
     // Given a selected shape, and a column count typed into the sidebar, so that the field keeps
@@ -196,20 +243,22 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSidebarFieldCommitsBeforeTextEdit
     const Point aCenter = pShape->GetSnapRect().Center();
     const int nX = o3tl::toTwips(aCenter.getX(), o3tl::Length::mm100);
     const int nY = o3tl::toTwips(aCenter.getY(), o3tl::Length::mm100);
+    // This fails now and then on CI only: the button-down does not select the shape. The message
+    // tells what the view did before the click, between the two buttons and after them. The probe
+    // is a user event like the mouse events, so it runs between them without changing the timing.
+    const std::string aBefore = lcl_describeClick(*pViewShell, *pShape, aCenter);
+    ClickProbe aAfterDown{ pViewShell, pShape, aCenter };
     pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, nX, nY, 2, MOUSE_LEFT, 0);
+    Application::PostUserEvent(LINK_NONMEMBER(&aAfterDown, lcl_probeClick));
     pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, nX, nY, 2, MOUSE_LEFT, 0);
     Scheduler::ProcessEventsToIdle();
 
     // Then the text of the shape is edited. Without the fix in place, the field took its value
     // again when text edit took the focus, which ended the text tool while it was starting text
     // edit, and the document crashed.
-    // This fails now and then on CI only, so the message tells what the view was doing instead.
     std::ostringstream aState;
-    const rtl::Reference<sd::FuPoor>& xFunction = pViewShell->GetCurrentFunction();
-    aState << "function slot "
-           << (xFunction.is() ? OString::number(xFunction->GetSlotID()) : "none"_ostr)
-           << ", document window has focus " << pViewShell->GetActiveWindow()->HasFocus()
-           << ", marked objects " << pView->GetMarkedObjectList().GetMarkCount()
+    aState << "before the click: " << aBefore << "; after the button-down: " << aAfterDown.aState
+           << "; at the end: " << lcl_describeClick(*pViewShell, *pShape, aCenter)
            << ", undo actions added:";
     for (size_t i = pUndoManager->GetUndoActionCount(); i > nUndoCount; --i)
         aState << " '" << pUndoManager->GetUndoActionComment(i - nUndoCount - 1) << "'";
@@ -3188,6 +3237,89 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testOtherMasterInvalidatesItsSlides)
         pUndoManager->Undo();
     CPPUNIT_ASSERT(&pDoc->GetSdPage(3, PageKind::Standard)->TRG_GetMasterPage() != pOtherMaster);
     CPPUNIT_ASSERT_EQUAL("2 3 4 "_ostr, wholePartInvalidationsInMode(aView, 0));
+}
+
+namespace
+{
+/// The parts that the view saw invalidated in the given edit mode by an invalidation that covers
+/// rArea, in twips, in ascending order and each followed by a space.
+OString partsInvalidatedOver(const SdTestViewCallback& rView, int nWantedMode,
+                             const tools::Rectangle& rArea)
+{
+    std::set<int> aParts;
+    for (const auto& [eType, rPayload] : rView.m_aCallbacks)
+    {
+        if (eType != COKitCallbackType::INVALIDATE_TILES)
+            continue;
+        // The payload is "<x>, <y>, <width>, <height>, <part>, <mode>" or "EMPTY, <part>, <mode>".
+        const cpo::uno::Sequence<OUString> aFields
+            = comphelper::string::convertCommaSeparated(OUString::fromUtf8(rPayload));
+        if (aFields.getLength() == 3 && aFields[0] == "EMPTY")
+        {
+            if (aFields[2].toInt32() == nWantedMode)
+                aParts.insert(aFields[1].toInt32());
+            continue;
+        }
+        if (aFields.getLength() < 6 || aFields[5].toInt32() != nWantedMode)
+            continue;
+        const sal_Int32 nLeft = aFields[0].toInt32();
+        const sal_Int32 nTop = aFields[1].toInt32();
+        const tools::Rectangle aInvalidated(nLeft, nTop, nLeft + aFields[2].toInt32(),
+                                            nTop + aFields[3].toInt32());
+        if (aInvalidated.Contains(rArea))
+            aParts.insert(aFields[4].toInt32());
+    }
+    OStringBuffer aBuffer;
+    for (const int nPart : aParts)
+        aBuffer.append(OString::number(nPart) + " ");
+    return aBuffer.makeStringAndClear();
+}
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testMasterObjectInvalidatesItsSlides)
+{
+    // Given a presentation of 8 slides that share one master, shown in normal view on the first
+    // slide:
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    SdDrawDocument* pDoc = pXImpressDocument->GetDocShell()->GetDoc();
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(8), pDoc->GetSdPageCount(PageKind::Standard));
+    CPPUNIT_ASSERT_EQUAL(0, pXImpressDocument->getEditMode());
+    CPPUNIT_ASSERT_EQUAL(0, pXImpressDocument->getPart());
+    SdPage* pMasterPage = pDoc->GetMasterSdPage(0, PageKind::Standard);
+    SdTestViewCallback aView;
+
+    // When an object is added to the master, as a background video is:
+    const tools::Rectangle aObjectArea(Point(1000, 2000), Size(3000, 4000));
+    rtl::Reference<SdrRectObj> pObject = new SdrRectObj(*pDoc, aObjectArea);
+    aView.m_aCallbacks.clear();
+    pMasterPage->InsertObject(pObject.get(), 0);
+
+    // Then the area of the object is invalidated on every slide that uses the master, and the
+    // slide preview on the notes page of each, although the view shows only the first slide.
+    // Without the accompanying fix in place, this test would have failed: no slide was
+    // invalidated, so the slides showed the master without the object until the document was
+    // loaded again.
+    const tools::Rectangle aObjectAreaInTwips
+        = o3tl::convert(pObject->GetCurrentBoundRect(), o3tl::Length::mm100, o3tl::Length::twip);
+    const SdrObject* pPreview
+        = pDoc->GetSdPage(0, PageKind::Notes)->GetPresObj(PresObjKind::Page);
+    CPPUNIT_ASSERT(pPreview);
+    const tools::Rectangle aPreviewAreaInTwips
+        = o3tl::convert(pPreview->GetCurrentBoundRect(), o3tl::Length::mm100, o3tl::Length::twip);
+    CPPUNIT_ASSERT_EQUAL("0 1 2 3 4 5 6 7 "_ostr,
+                         partsInvalidatedOver(aView, 0, aObjectAreaInTwips));
+    CPPUNIT_ASSERT_EQUAL("0 1 2 3 4 5 6 7 "_ostr,
+                         partsInvalidatedOver(aView, 2, aPreviewAreaInTwips));
+
+    // And when the object is removed from the master again:
+    aView.m_aCallbacks.clear();
+    pMasterPage->RemoveObject(pObject->GetOrdNum());
+
+    // Then the slides and the previews on their notes pages are invalidated over its area again.
+    CPPUNIT_ASSERT_EQUAL("0 1 2 3 4 5 6 7 "_ostr,
+                         partsInvalidatedOver(aView, 0, aObjectAreaInTwips));
+    CPPUNIT_ASSERT_EQUAL("0 1 2 3 4 5 6 7 "_ostr,
+                         partsInvalidatedOver(aView, 2, aPreviewAreaInTwips));
 }
 
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLayoutKeepsOtherSlidesOfItsMaster)

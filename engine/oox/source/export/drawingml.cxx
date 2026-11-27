@@ -616,6 +616,46 @@ void DrawingML::WriteSolidFill( const Reference< XPropertySet >& rXPropSet )
     }
 }
 
+namespace
+{
+/** Whether a link is drawn in the colour its run states rather than the colour of links.
+
+    A reader draws every link in the colour the theme gives links, unless the link says to
+    keep the colour of its text. A run that states a colour of its own is one that was
+    coloured by hand, and it has to say so, or that colour is gone on the next reading. A run
+    that states none is left as it is, so that a reader still draws it in the colour of links. */
+bool linkKeepsTheColourOfItsText(const uno::Reference<beans::XPropertySet>& rRun)
+{
+    if (!rRun.is() || !rRun->getPropertySetInfo()->hasPropertyByName(u"CharComplexColor"_ustr))
+        return false;
+
+    uno::Reference<util::XComplexColor> xComplexColor;
+    rRun->getPropertyValue(u"CharComplexColor"_ustr) >>= xComplexColor;
+    if (!xComplexColor.is())
+        return false;
+
+    const model::ComplexColor aComplexColor = model::color::getFromXComplexColor(xComplexColor);
+    if (!aComplexColor.isUsed())
+        return false;
+
+    const model::ThemeColorType eType = aComplexColor.getThemeColorType();
+    return eType != model::ThemeColorType::Hyperlink
+           && eType != model::ThemeColorType::FollowedHyperlink;
+}
+
+/** Writes the one extension that says a link keeps the colour of its text. */
+void writeLinkColourExtension(const sax_fastparser::FSHelperPtr& pFS)
+{
+    pFS->startElementNS(XML_a, XML_extLst);
+    pFS->startElementNS(XML_a, XML_ext, XML_uri, "{A12FA001-AC4F-418D-AE19-62706E023703}");
+    pFS->singleElementNS(XML_ahyp, XML_hlinkClr, FSNS(XML_xmlns, XML_ahyp),
+                         "http://schemas.microsoft.com/office/drawing/2018/hyperlinkcolor",
+                         XML_val, "tx");
+    pFS->endElementNS(XML_a, XML_ext);
+    pFS->endElementNS(XML_a, XML_extLst);
+}
+}
+
 bool DrawingML::WriteSchemeColor(OUString const& rPropertyName, const uno::Reference<beans::XPropertySet>& xPropertySet, bool bUseTextSchemeColors)
 {
     if (!xPropertySet->getPropertySetInfo()->hasPropertyByName(rPropertyName))
@@ -643,26 +683,66 @@ bool DrawingML::WriteSchemeColor(OUString const& rPropertyName, const uno::Refer
     for (auto const& rTransform : aComplexColor.getTransformations())
     {
         sal_Int32 nElement = XML_none;
+        // Most of them state an amount. The few that do not are written as the bare element.
+        bool bStatesAnAmount = true;
         switch (rTransform.meType)
         {
-            case model::TransformationType::LumMod:
-                nElement = XML_lumMod;
+            case model::TransformationType::Red: nElement = XML_red; break;
+            case model::TransformationType::RedMod: nElement = XML_redMod; break;
+            case model::TransformationType::RedOff: nElement = XML_redOff; break;
+            case model::TransformationType::Green: nElement = XML_green; break;
+            case model::TransformationType::GreenMod: nElement = XML_greenMod; break;
+            case model::TransformationType::GreenOff: nElement = XML_greenOff; break;
+            case model::TransformationType::Blue: nElement = XML_blue; break;
+            case model::TransformationType::BlueMod: nElement = XML_blueMod; break;
+            case model::TransformationType::BlueOff: nElement = XML_blueOff; break;
+            case model::TransformationType::Hue: nElement = XML_hue; break;
+            case model::TransformationType::HueMod: nElement = XML_hueMod; break;
+            case model::TransformationType::HueOff: nElement = XML_hueOff; break;
+            case model::TransformationType::Sat: nElement = XML_sat; break;
+            case model::TransformationType::SatMod: nElement = XML_satMod; break;
+            case model::TransformationType::SatOff: nElement = XML_satOff; break;
+            case model::TransformationType::Lum: nElement = XML_lum; break;
+            case model::TransformationType::LumMod: nElement = XML_lumMod; break;
+            case model::TransformationType::LumOff: nElement = XML_lumOff; break;
+            case model::TransformationType::Shade: nElement = XML_shade; break;
+            case model::TransformationType::Tint: nElement = XML_tint; break;
+            case model::TransformationType::Gamma:
+                nElement = XML_gamma;
+                bStatesAnAmount = false;
                 break;
-            case model::TransformationType::LumOff:
-                nElement = XML_lumOff;
+            case model::TransformationType::InvGamma:
+                nElement = XML_invGamma;
+                bStatesAnAmount = false;
                 break;
-            case model::TransformationType::Tint:
-                nElement = XML_tint;
+            case model::TransformationType::Gray:
+                nElement = XML_gray;
+                bStatesAnAmount = false;
                 break;
-            case model::TransformationType::Shade:
-                nElement = XML_shade;
+            case model::TransformationType::Comp:
+                nElement = XML_comp;
+                bStatesAnAmount = false;
                 break;
-            default:
+            case model::TransformationType::Inv:
+                nElement = XML_inv;
+                bStatesAnAmount = false;
+                break;
+            // How far a colour is seen through is written below, from the property that
+            // holds it, so it is not written here as well.
+            case model::TransformationType::Alpha:
+            case model::TransformationType::AlphaMod:
+            case model::TransformationType::AlphaOff:
+            case model::TransformationType::Undefined:
                 break;
         }
 
-        if (nElement != XML_none)
+        if (nElement == XML_none)
+            continue;
+
+        if (bStatesAnAmount)
             mpFS->singleElementNS(XML_a, nElement, XML_val, OString::number(rTransform.mnValue * 10));
+        else
+            mpFS->singleElementNS(XML_a, nElement);
     }
     // Alpha is actually not contained in maTransformations although possible (as of Mar 2023).
     sal_Int16 nAPITransparency(0);
@@ -1053,7 +1133,6 @@ void DrawingML::WriteOutline( const Reference<XPropertySet>& rXPropSet, Referenc
 
     // get InteropGrabBag and search the relevant attributes
     OUString sColorFillScheme;
-    ::Color aResolvedColorFillScheme;
 
     ::Color nOriginalColor;
     ::Color nStyleColor;
@@ -1074,8 +1153,6 @@ void DrawingML::WriteOutline( const Reference<XPropertySet>& rXPropSet, Referenc
         {
             if( rProp.Name == "SpPrLnSolidFillSchemeClr" )
                 rProp.Value >>= sColorFillScheme;
-            if( rProp.Name == "SpPrLnSolidFillResolvedSchemeClr" )
-                rProp.Value >>= aResolvedColorFillScheme;
             else if( rProp.Name == "OriginalLnSolidFillClr" )
                 rProp.Value >>= nOriginalColor;
             else if( rProp.Name == "StyleLnRef" )
@@ -1179,8 +1256,10 @@ void DrawingML::WriteOutline( const Reference<XPropertySet>& rXPropSet, Referenc
         }
         else if( !sColorFillScheme.isEmpty() )
         {
-            // the line had a scheme color and the user didn't change it
-            WriteSolidFill( aResolvedColorFillScheme, aTransformations );
+            // The line had a theme color and the user didn't change it, so name the theme
+            // color again. Writing the color it resolves to would keep the line the shade it
+            // is now but cut it off from the theme, so a later theme change would miss it.
+            WriteSolidFill( sColorFillScheme, aTransformations, nColorAlpha );
         }
         else
         {
@@ -1878,10 +1957,27 @@ void DrawingML::WriteXGraphicBlip(uno::Reference<beans::XPropertySet> const & rX
 
     sRelId = writeGraphicToStorage(aGraphic, bRelPathToMedia);
 
+    // A picture the document only points at holds nothing to store, so the file points at it in
+    // the same way. One that holds nothing and names nowhere is left out: a picture that names
+    // no file of its own is a picture a reader cannot find.
+    OUString sLinkId;
+    if (sRelId.isEmpty())
+    {
+        const OUString aOriginUrl = aGraphic.getOriginURL();
+        if (aOriginUrl.isEmpty())
+            return;
+
+        sLinkId = mpFB->addRelation(mpFS->getOutputStream(),
+                                    oox::getRelationship(Relationship::IMAGE), aOriginUrl,
+                                    /*bExternal=*/true);
+    }
+    const sal_Int32 nIdAttribute = sLinkId.isEmpty() ? XML_embed : XML_link;
+    const OUString& rId = sLinkId.isEmpty() ? sRelId : sLinkId;
+
     if (isDiagaramExport())
-        mpFS->startElementNS(XML_a, XML_blip, FSNS(XML_xmlns, XML_r), mpFB->getNamespaceURL(OOX_NS(officeRel)), FSNS(XML_r, XML_embed), sRelId);
+        mpFS->startElementNS(XML_a, XML_blip, FSNS(XML_xmlns, XML_r), mpFB->getNamespaceURL(OOX_NS(officeRel)), FSNS(XML_r, nIdAttribute), rId);
     else
-        mpFS->startElementNS(XML_a, XML_blip, FSNS(XML_r, XML_embed), sRelId);
+        mpFS->startElementNS(XML_a, XML_blip, FSNS(XML_r, nIdAttribute), rId);
 
     const auto& pVectorGraphicDataPtr = aGraphic.getVectorGraphicData();
 
@@ -3132,13 +3228,13 @@ void DrawingML::WriteRunProperties(const Reference<XPropertySet>& rRun, sal_Int3
                 if (bExtURL)
                 {
                     if (isDiagaramExport())
-                        mpFS->singleElementNS(XML_a, XML_hlinkClick, FSNS(XML_xmlns, XML_r), mpFB->getNamespaceURL(OOX_NS(officeRel)), FSNS(XML_r, XML_id), sRelId, XML_tooltip, oTooltip);
+                        mpFS->startElementNS(XML_a, XML_hlinkClick, FSNS(XML_xmlns, XML_r), mpFB->getNamespaceURL(OOX_NS(officeRel)), FSNS(XML_r, XML_id), sRelId, XML_tooltip, oTooltip);
                     else
-                        mpFS->singleElementNS(XML_a, XML_hlinkClick, FSNS(XML_r, XML_id), sRelId, XML_tooltip, oTooltip);
+                        mpFS->startElementNS(XML_a, XML_hlinkClick, FSNS(XML_r, XML_id), sRelId, XML_tooltip, oTooltip);
                 }
                 else
                 {
-                    mpFS->singleElementNS(
+                    mpFS->startElementNS(
                         XML_a, XML_hlinkClick, FSNS(XML_r, XML_id), sRelId, XML_action,
                         sURL.isEmpty() ? "ppaction://noaction" : "ppaction://hlinksldjump",
                         XML_tooltip, oTooltip);
@@ -3148,10 +3244,13 @@ void DrawingML::WriteRunProperties(const Reference<XPropertySet>& rRun, sal_Int3
             {
                 sal_Int32 nIndex = sURL.indexOf('=');
                 std::u16string_view aDestination(sURL.subView(nIndex + 1));
-                mpFS->singleElementNS(XML_a, XML_hlinkClick, FSNS(XML_r, XML_id), "", XML_action,
-                                      OUString::Concat("ppaction://hlinkshowjump?jump=") + aDestination,
-                                      XML_tooltip, oTooltip);
+                mpFS->startElementNS(XML_a, XML_hlinkClick, FSNS(XML_r, XML_id), "", XML_action,
+                                     OUString::Concat("ppaction://hlinkshowjump?jump=") + aDestination,
+                                     XML_tooltip, oTooltip);
             }
+            if (linkKeepsTheColourOfItsText(rRun))
+                writeLinkColourExtension(mpFS);
+            mpFS->endElementNS(XML_a, XML_hlinkClick);
         }
     }
     mpFS->endElementNS( XML_a, nElement );

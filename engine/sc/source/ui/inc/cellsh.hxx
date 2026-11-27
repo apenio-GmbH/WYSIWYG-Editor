@@ -27,6 +27,7 @@
 #include "formatsh.hxx"
 #include <global.hxx>
 #include <rtl/ref.hxx>
+#include <cpo/uno/Reference.hxx>
 #include <sot/formats.hxx>
 #include <vcl/vclptr.hxx>
 #include <vcl/window.hxx>
@@ -37,6 +38,8 @@ class TransferableDataHelper;
 class TransferableClipboardListener;
 class AbstractScLinkedAreaDlg;
 class ScTransferObj;
+class ScTabViewShell;
+namespace com::sun::star::datatransfer { class XTransferable2; }
 
 struct CellShell_Impl
 {
@@ -90,7 +93,8 @@ public:
     void        GetState(SfxItemSet &);
 
     void        ExecuteEdit( SfxRequest& rReq );
-    void        AfterInsCellContents(SfxRequest& rReq, const ScTransferObj* pOwnClip,
+    static void AfterInsCellContents(ScTabViewShell& rTabViewShell, SfxRequest& rReq,
+                                     const cpo::uno::Reference<css::datatransfer::XTransferable2>& xTransferable,
                                      InsertDeleteFlags nFlags, ScPasteFunc nFunction,
                                      InsCellCmd eMoveMode, bool bSkipEmpty, bool bTranspose,
                                      bool bAsLink, bool bOtherDoc);

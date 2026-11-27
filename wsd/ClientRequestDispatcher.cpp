@@ -1586,7 +1586,7 @@ ClientRequestDispatcher::MessageResult ClientRequestDispatcher::handleMessage(Po
                 _id, requestDetails, socket, fetchRequest.wopiSrc, fetchRequest.accessToken);
 
             // Download directly from the pre-configured stream URL
-            proxy->handleFetchRequest(fetchRequest.streamUrl, fetchRequest.hostChecked,
+            proxy->handleFetchRequest(fetchRequest.streamUrl, fetchRequest.wopiContents,
                                       COOLWSD::getWebServerPoll(), disposition,
                                       CollabSocketHandler::settingsSecretFields(
                                           fetchRequest.stream, fetchRequest.streamUrl));
@@ -1729,7 +1729,7 @@ ClientRequestDispatcher::MessageResult ClientRequestDispatcher::handleMessage(Po
         else if (isCollab && requestDetails.equals(2, "ws") && requestDetails.isWebSocket())
         {
             // /cool/collab/ws WebSocket endpoint
-            LOG_INF("Collab request: " << request.getURI());
+            LOG_INF("Collab request: " << Anonymizer::hideAuthorization(request.getURI()));
 
             // Extract WOPISrc from query parameters
             std::string wopiSrc;
@@ -1799,7 +1799,8 @@ ClientRequestDispatcher::MessageResult ClientRequestDispatcher::handleMessage(Po
     {
         LOG_ERR("Bad request: " << request << ", closeConnection: " << closeConnection
                                 << ", socket-data: ["
-                                << COOLProtocol::getAbbreviatedMessage(socket->getInBuffer())
+                                << Anonymizer::hideAuthorization(
+                                       COOLProtocol::getAbbreviatedMessage(socket->getInBuffer()))
                                 << "]: " << exc.what());
 
         // Bad request.
@@ -1810,7 +1811,8 @@ ClientRequestDispatcher::MessageResult ClientRequestDispatcher::handleMessage(Po
     {
         LOG_ERR("Exception while processing incoming request: "
                 << request << ", closeConnection: " << closeConnection << ", socket-data: ["
-                << COOLProtocol::getAbbreviatedMessage(socket->getInBuffer())
+                << Anonymizer::hideAuthorization(
+                       COOLProtocol::getAbbreviatedMessage(socket->getInBuffer()))
                 << "]: " << exc.what());
 
         // Bad request.
@@ -3258,6 +3260,7 @@ bool ClientRequestDispatcher::handlePostRequest(const RequestDetails& requestDet
 
         std::string downloadId = requestDetails[3];
         std::string url = docBrokerIt->second->getDownloadURL(downloadId);
+        const bool converted = docBrokerIt->second->isConvertedDownload(downloadId);
         docBrokerIt->second->unregisterDownloadId(downloadId);
         std::string jailId = docBrokerIt->second->getJailId();
 
@@ -3300,7 +3303,7 @@ bool ClientRequestDispatcher::handlePostRequest(const RequestDetails& requestDet
                              FileServerRequestHandler::attachmentDisposition(fileName));
 
             // The slideshow is shown as an inline SVG with its own script.
-            if (serveAsAttachment || contentType != "image/svg+xml")
+            if (serveAsAttachment || !converted || contentType != "image/svg+xml")
                 response.set("Content-Security-Policy", "sandbox");
 
             if (COOLWSD::WASMEnabled)
@@ -3397,7 +3400,7 @@ bool ClientRequestDispatcher::handleClientProxyRequest(const Poco::Net::HTTPRequ
     // cf. RequestVettingStation::handleRequest ...
     const std::string url = requestDetails.getDocumentURI();
 
-    LOG_INF("URL [" << url << "] for Proxy request.");
+    LOG_INF("URL [" << Anonymizer::anonymizeUrl(url) << "] for Proxy request.");
     auto uriPublic = RequestDetails::sanitizeURI(url);
     const auto docKey = RequestDetails::getDocKey(uriPublic);
     if (Anonymizer::enabled())

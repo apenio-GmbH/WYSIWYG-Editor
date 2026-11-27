@@ -724,9 +724,9 @@ void ScViewFunc::PasteFromSystem(bool useSavedPrefs)
     UpdateInputLine();
 
     vcl::Window* pWin = GetActiveWin();
+    // keep a reference in case the clipboard is changed during PasteFromClip
     cpo::uno::Reference<css::datatransfer::XTransferable2> xTransferable2(ScTabViewShell::GetClipData(pWin));
     const ScTransferObj* pOwnClip = ScTransferObj::GetOwnClipboard(xTransferable2);
-    // keep a reference in case the clipboard is changed during PasteFromClip
     const ScDrawTransferObj* pDrawClip = ScDrawTransferObj::GetOwnClipboard(xTransferable2);
     if (pOwnClip)
     {
@@ -971,7 +971,9 @@ bool ScViewFunc::PasteFromSystem( SotClipboardFormatId nFormatId, bool bApi, boo
     bool bRet = true;
     vcl::Window* pWin = GetActiveWin();
     // keep a reference in case the clipboard is changed during PasteFromClip
-    const ScTransferObj* pOwnClip = ScTransferObj::GetOwnClipboard(ScTabViewShell::GetClipData(pWin));
+    const cpo::uno::Reference<css::datatransfer::XTransferable2> xTransferable(
+        ScTabViewShell::GetClipData(pWin));
+    const ScTransferObj* pOwnClip = ScTransferObj::GetOwnClipboard(xTransferable);
     if ( nFormatId == SotClipboardFormatId::NONE && pOwnClip )
     {
         PasteFromClip( InsertDeleteFlags::ALL, pOwnClip->GetDocument(),
@@ -1134,6 +1136,43 @@ bool checkDestRangeForOverwrite(InsertDeleteFlags nFlags, const ScRangeList& rDe
 
 }
 
+ScViewFunc::PasteQuestionScope::PasteQuestionScope(ScViewFunc& rView,
+                                                   std::function<void()> aRetry)
+    : mrView(rView)
+    , maPrevRetry(std::move(rView.maPasteRetry))
+    , mbPrevConfirmed(rView.mbPasteBeyondConfirmed)
+    , mpPrevCheckOnly(rView.mpPasteCheckOnly)
+{
+    mrView.maPasteRetry = std::move(aRetry);
+    mrView.mpPasteCheckOnly = nullptr;
+}
+
+ScViewFunc::PasteQuestionScope::PasteQuestionScope(ScViewFunc& rView,
+                                                   std::function<void()> aRetry,
+                                                   bool& rbCanPaste)
+    : PasteQuestionScope(rView, std::move(aRetry))
+{
+    rbCanPaste = false;
+    mrView.mpPasteCheckOnly = &rbCanPaste;
+}
+
+ScViewFunc::PasteQuestionScope::PasteQuestionScope(ScViewFunc& rView)
+    : mrView(rView)
+    , maPrevRetry(rView.maPasteRetry)
+    , mbPrevConfirmed(rView.mbPasteBeyondConfirmed)
+    , mpPrevCheckOnly(rView.mpPasteCheckOnly)
+{
+    mrView.mbPasteBeyondConfirmed = true;
+    mrView.mpPasteCheckOnly = nullptr;
+}
+
+ScViewFunc::PasteQuestionScope::~PasteQuestionScope()
+{
+    mrView.maPasteRetry = std::move(maPrevRetry);
+    mrView.mbPasteBeyondConfirmed = mbPrevConfirmed;
+    mrView.mpPasteCheckOnly = mpPrevCheckOnly;
+}
+
 bool ScViewFunc::PasteFromClip( InsertDeleteFlags nFlags, ScDocument* pClipDoc,
                                 ScPasteFunc nFunction, bool bSkipEmptyCells,
                                 bool bTranspose, bool bAsLink,
@@ -1171,6 +1210,14 @@ bool ScViewFunc::PasteFromClip( InsertDeleteFlags nFlags, ScDocument* pClipDoc,
     if (bOnSheetView && (rClipParam.isMultiRange() || GetViewData().GetMarkData().IsMultiMarked()))
     {
         ErrorMessage(STR_MSSG_PASTEFROMCLIP_0);
+        return false;
+    }
+
+    // A paste of several ranges does not ask whether to paste beyond the selection.
+    if (mpPasteCheckOnly
+        && (rClipParam.isMultiRange() || GetViewData().GetMarkData().IsMultiMarked()))
+    {
+        *mpPasteCheckOnly = true;
         return false;
     }
 
@@ -1339,13 +1386,30 @@ bool ScViewFunc::PasteFromClip( InsertDeleteFlags nFlags, ScDocument* pClipDoc,
         // as the Clipboard (then inserting is done beyond the selection)
 
         //  ClipSize is not size, but difference
-        if ( ( nBlockAddX != 0 && nBlockAddX < nDestSizeX ) ||
-             ( nBlockAddY != 0 && nBlockAddY < nDestSizeY ) ||
-             ( bMarkIsFiltered && nUnfilteredRows < nDestSizeY+1 ) )
+        if ( !mbPasteBeyondConfirmed &&
+             ( ( nBlockAddX != 0 && nBlockAddX < nDestSizeX ) ||
+               ( nBlockAddY != 0 && nBlockAddY < nDestSizeY ) ||
+               ( bMarkIsFiltered && nUnfilteredRows < nDestSizeY+1 ) ) )
         {
-            ScWaitCursorOff aWaitOff( GetFrameWin() );
             OUString aMessage = ScResId( STR_PASTE_BIGGER );
 
+            if (maPasteRetry)
+            {
+                // Ask asynchronously: in a nested main loop other commands could change
+                // the clipboard, the document or the view under this paste. The paste
+                // starts over after a Yes.
+                std::shared_ptr<weld::MessageDialog> xQueryBox(Application::CreateMessageDialog(GetViewData().GetDialogParent(),
+                                                               VclMessageType::Question, VclButtonsType::YesNo,
+                                                               aMessage));
+                xQueryBox->set_default_response(RET_NO);
+                xQueryBox->runAsync(xQueryBox, [aRetry = maPasteRetry](sal_Int32 nResult) {
+                    if (nResult == RET_YES)
+                        aRetry();
+                });
+                return false;
+            }
+
+            ScWaitCursorOff aWaitOff( GetFrameWin() );
             std::unique_ptr<weld::MessageDialog> xQueryBox(Application::CreateMessageDialog(GetViewData().GetDialogParent(),
                                                            VclMessageType::Question, VclButtonsType::YesNo,
                                                            aMessage));
@@ -1397,6 +1461,13 @@ bool ScViewFunc::PasteFromClip( InsertDeleteFlags nFlags, ScDocument* pClipDoc,
         nEndCol = nStartCol + nDestSizeX;
         nEndRow = nStartRow + nDestSizeY;
         nEndTab = nStartTab;
+    }
+
+    // A check ends here, where the paste would go ahead without asking.
+    if (mpPasteCheckOnly)
+    {
+        *mpPasteCheckOnly = true;
+        return false;
     }
 
     bool bOffLimits = !rDoc.ValidCol(nEndCol) || !rDoc.ValidRow(nEndRow);

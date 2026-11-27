@@ -68,6 +68,7 @@ namespace http
 class Session;
 }
 class LoadCommand;
+struct LocalEditors;
 class LockContext;
 class PresetsInstallTask;
 class TileCache;
@@ -607,8 +608,10 @@ public:
     std::shared_ptr<ClientSession> findSessionByViewId(int viewId) const;
 
 #if !MOBILEAPP
-    /// Records the public part of a remote link, the same for every view
-    void setRemoteDocumentSource(const RemoteLink& link);
+    /// Records the public part of the given remote links, the same for every view. Each view
+    /// that holds no token for a source the document does not name asks its storage for those
+    /// sources in one request.
+    void setRemoteDocumentSources(const std::vector<RemoteLinkRegistration>& links);
 
     /// Records the source documents this document's own content names, the whole of what it
     /// names, so that a source the storage listed no remote link for is still reported, with
@@ -630,7 +633,8 @@ public:
                                     const std::string& accessToken);
 
     /// Records that one view's storage answers link access requests and asks it for the
-    /// sources this document names that no remote link stands for. Private to that view.
+    /// sources this document names and the other listed sources that the view holds no token
+    /// for. Private to that view.
     void enableRemoteDocumentLinkAccess(const std::string& tag);
 
     /// Takes the storage's answer to one view's link access request for the given sources.
@@ -638,7 +642,8 @@ public:
                                           const std::vector<std::string>& persistentLinks,
                                           unsigned statusCode, const std::string& body);
 
-    /// Asks one view's storage again for the document behind one source this document names.
+    /// Asks one view's storage again for the document behind one source this document names or
+    /// a remote link stands for.
     void resolveRemoteDocumentSource(const std::string& tag, const std::string& persistentLink);
 
     /// Records the given remote links and gives their access tokens to the view that holds the
@@ -881,11 +886,22 @@ public:
     /// WebServerPoll.
     void pushSessionsToCollabBroker();
 
+#if !MOBILEAPP
+    // Send the names of the users who edit a local copy of the document to each session that can
+    // edit:
+    void sendLocalEditors(LocalEditors const & editors);
+
+    // Send them to that session, if it can edit:
+    void sendLocalEditors(ClientSession & session);
+#endif
+
     /// Estimate memory usage / bytes
     std::size_t getMemorySize() const;
 
     /// Get URL for corresponding download id if registered, or empty string otherwise
     std::string getDownloadURL(const std::string& downloadId);
+
+    bool isConvertedDownload(const std::string& downloadId) const;
 
     /// Remove download id mapping
     void unregisterDownloadId(const std::string& downloadId);
@@ -2255,8 +2271,14 @@ private:
 
     ServerAuditUtil _serverAudit;
 
-    // Maps download id -> URL
-    std::map<std::string, std::string> _registeredDownloadLinks;
+    struct RegisteredDownload
+    {
+        std::string url;
+        /// True for the document converted by downloadas, false for a file the document exported.
+        bool converted = false;
+    };
+
+    std::map<std::string, RegisteredDownload> _registeredDownloadLinks;
 
     /// The remote links this document may subscribe to, with their
     /// subscriptions and the client-facing view of them.
@@ -2493,6 +2515,10 @@ private:
     /// one after the other, goes up once. Default-constructed when nothing is
     /// waiting.
     std::chrono::steady_clock::time_point _userConfigUploadDue;
+
+    // When the names of the users who edit a local copy change at the end of a grace period (or the
+    // default value when they do not):
+    std::chrono::steady_clock::time_point _localEditorsExpiry;
 
     /// True for file that COOLWSD::IsViewFileExtension return true.
     /// These files, such as PDF, don't have a reliable ModifiedStatus.

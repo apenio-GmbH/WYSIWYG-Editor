@@ -277,6 +277,11 @@ class InitializerBase {
 		window.versionPath = "";
 		window.accessToken = element.dataset.accessToken;
 		window.accessTokenTTL = element.dataset.accessTokenTtl || '0';
+		// CODA's page takes the token and its lifetime from the integrator's form.
+		if (window.codaRemotePage) {
+			window.accessToken = window.codaRemotePage.accessToken;
+			window.accessTokenTTL = window.codaRemotePage.accessTokenTtl || '0';
+		}
 		window.noAuthHeader = element.dataset.noAuthHeader;
 		window.accessHeader = element.dataset.accessHeader;
 		window.postMessageOriginExt = "";
@@ -3078,6 +3083,8 @@ function showWelcomeSVG() {
 							global.app.console.log('Collab notification WebSocket closed');
 							global.collab.ws = null;
 							global.collab.coolServer = '';
+							if (global.collab.onDisconnect)
+								global.collab.onDisconnect();
 						};
 						resolve(msg.fileInfo);
 					} else if (msg.type === 'error') {
@@ -3302,6 +3309,7 @@ function showWelcomeSVG() {
 	// Send bye on the collab WS and close it. The broker then reclaims itself
 	// at once, rather than waiting out its grace period for a reconnect.
 	global.collab.leave = function() {
+		global.collab.left = true;
 		if (!global.collab.ws)
 			return;
 

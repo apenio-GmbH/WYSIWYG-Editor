@@ -320,12 +320,10 @@ protected:
                                                std::string responseString);
 
 private:
-    /// Download the document from the given URI.
-    /// Does not add authorization tokens or any other logic.
-    /// hostChecked is true when the host of uriObject passed the WOPI host check.
+    /// Download the document from the given URI, connecting only to the addresses the WOPI host
+    /// list allows. Does not add authorization tokens or any other logic.
     std::string downloadDocument(const Poco::URI& uriObject, const std::string& uriAnonym,
-                                 const Authorization& auth, unsigned redirectLimit,
-                                 bool hostChecked);
+                                 const Authorization& auth, unsigned redirectLimit);
 
     /// Create the HTTP request for a WOPI Lock/Unlock operation.
     http::Request createLockRequest(const Poco::URI& uriObject, const Authorization& auth,
@@ -336,11 +334,13 @@ private:
     void setWopiHeader(http::Request& httpRequest, const std::string& suffix,
                        const std::string& value);
 
-    /// Returns the URI with the path anonymized, optionally appending a suffix.
+    /// Returns the URI with the path and the authorization anonymized, optionally appending a
+    /// suffix to the path.
     std::string getAnonymizedUri(const std::string& pathSuffix = std::string()) const
     {
         Poco::URI uriAnonym(getUri());
         uriAnonym.setPath(Anonymizer::anonymizeUrl(uriAnonym.getPath()) + pathSuffix);
+        uriAnonym.setRawQuery(Anonymizer::hideAuthorization(uriAnonym.getRawQuery()));
         return uriAnonym.toString();
     }
 

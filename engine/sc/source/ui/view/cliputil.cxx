@@ -53,11 +53,38 @@ bool lcl_checkClassification(ScDocument* pSourceDoc, const ScDocument& rDestinat
     return SfxClassificationHelper::ShowPasteInfo(eResult);
 }
 
+/// Pastes xTransferable again in the view, after the user said Yes to pasting beyond the
+/// selection.
+std::function<void()> lcl_RetryPaste(const ScTabViewShell& rTabViewShell, bool bShowDialog,
+                                     const cpo::uno::Reference<css::datatransfer::XTransferable2>& xTransferable)
+{
+    const ViewShellId nViewShellId = rTabViewShell.GetViewShellId();
+    return [nViewShellId, bShowDialog, xTransferable]() {
+        ScTabViewShell* pTabViewShell = ScTabViewShell::GetViewShellOfId(nViewShellId);
+        if (!pTabViewShell)
+            return;
+        ScViewFunc::PasteQuestionScope aConfirmed(*pTabViewShell);
+        ScClipUtil::PasteFromTransferable(pTabViewShell->GetViewData(), pTabViewShell,
+                                          bShowDialog, xTransferable);
+    };
+}
+
 }
 
 void ScClipUtil::PasteFromClipboard( ScViewData& rViewData, ScTabViewShell* pTabViewShell, bool bShowDialog )
 {
-    const ScTransferObj* pOwnClip = ScTransferObj::GetOwnClipboard(ScTabViewShell::GetClipData(rViewData.GetActiveWin()));
+    // keep a reference: a warning dialog below runs a nested main loop, where a new copy
+    // replaces the clipboard contents and would free this object and its clip document
+    const cpo::uno::Reference<css::datatransfer::XTransferable2> xTransferable(
+        ScTabViewShell::GetClipData(rViewData.GetActiveWin()));
+    PasteFromTransferable(rViewData, pTabViewShell, bShowDialog, xTransferable);
+}
+
+void ScClipUtil::PasteFromTransferable(
+    ScViewData& rViewData, ScTabViewShell* pTabViewShell, bool bShowDialog,
+    const cpo::uno::Reference<css::datatransfer::XTransferable2>& xTransferable)
+{
+    const ScTransferObj* pOwnClip = ScTransferObj::GetOwnClipboard(xTransferable);
     ScDocument& rThisDoc = rViewData.GetDocument();
     SCCOL nThisCol = rViewData.GetCurX();
     SCROW nThisRow = rViewData.GetCurY();
@@ -238,24 +265,6 @@ void ScClipUtil::PasteFromClipboard( ScViewData& rViewData, ScTabViewShell* pTab
                     }
                 }
 
-                // --- All checks passed.  Now modify. ---
-                ScDocShell* pDocSh = rViewData.GetDocShell();
-                SfxUndoManager* pUndoMgr = pDocSh->GetUndoManager();
-                OUString aUndo = ScResId(pClipDoc->IsCutMode() ? STR_UNDO_MOVE : STR_UNDO_COPY);
-                pUndoMgr->EnterListAction(aUndo, aUndo, 0,
-                        rViewData.GetViewShell()->GetViewShellId());
-
-                // Clear existing complete matrices that will be replaced.
-                for (size_t i = 0; i < aMatricesToClear.size(); ++i)
-                {
-                    const ScRange& rClear = aMatricesToClear[i];
-                    ScMarkData aClearMark(rThisDoc.GetSheetLimits());
-                    aClearMark.SelectTable(nThisTab, true);
-                    aClearMark.SetMarkArea(rClear);
-                    pDocSh->GetDocFunc().DeleteContents(
-                            aClearMark, InsertDeleteFlags::ALL, true /*bRecord*/, true /*bApi*/);
-                }
-
                 // Check whether the original selection contains any
                 // non-matrix cells.  If tracked matrices fully cover it
                 // we can skip the expensive CopyToDocument + PasteFromClip
@@ -277,12 +286,13 @@ void ScClipUtil::PasteFromClipboard( ScViewData& rViewData, ScTabViewShell* pTab
                 countMatrixCells(rClipParam.maOriginMatrixRanges);
                 countMatrixCells(rClipParam.maMatrixRanges);
 
+                std::shared_ptr<ScDocument> pOrigDoc;
                 if (nMatrixCells < nOrigCells)
                 {
                     // Build a temp clip doc with the original selection
                     // and clear tracked matrix cells so that only
                     // non-matrix cells remain for pasting.
-                    auto pOrigDoc = std::make_shared<ScDocument>(SCDOCMODE_CLIP);
+                    pOrigDoc = std::make_shared<ScDocument>(SCDOCMODE_CLIP);
                     pOrigDoc->ResetClip(pClipDoc, nClipTab);
                     pClipDoc->CopyToDocument(rOrigRange, InsertDeleteFlags::ALL, false, *pOrigDoc);
 
@@ -301,7 +311,47 @@ void ScClipUtil::PasteFromClipboard( ScViewData& rViewData, ScTabViewShell* pTab
 
                     ScClipParam aOrigParam(rOrigRange, false);
                     pOrigDoc->SetClipParam(aOrigParam);
+                }
 
+                // Pasting pOrigDoc can ask whether to paste beyond a smaller
+                // selection. Ask before anything changes: the check pastes nothing.
+                if (pOrigDoc)
+                {
+                    bool bCanPaste = false;
+                    {
+                        ScViewFunc::PasteQuestionScope aCheck(
+                            *pTabViewShell, lcl_RetryPaste(*pTabViewShell, bShowDialog, xTransferable),
+                            bCanPaste);
+                        pTabViewShell->PasteFromClip(nFlags, pOrigDoc.get(),
+                                ScPasteFunc::NONE, true /*bSkipEmpty*/, false, false,
+                                INS_NONE, InsertDeleteFlags::NONE, false /*bShowDialog*/);
+                    }
+                    if (!bCanPaste)
+                        return;
+                }
+
+                // --- All checks passed.  Now modify. ---
+                ScDocShell* pDocSh = rViewData.GetDocShell();
+                SfxUndoManager* pUndoMgr = pDocSh->GetUndoManager();
+                OUString aUndo = ScResId(pClipDoc->IsCutMode() ? STR_UNDO_MOVE : STR_UNDO_COPY);
+                pUndoMgr->EnterListAction(aUndo, aUndo, 0,
+                        rViewData.GetViewShell()->GetViewShellId());
+
+                // Clear existing complete matrices that will be replaced.
+                for (size_t i = 0; i < aMatricesToClear.size(); ++i)
+                {
+                    const ScRange& rClear = aMatricesToClear[i];
+                    ScMarkData aClearMark(rThisDoc.GetSheetLimits());
+                    aClearMark.SelectTable(nThisTab, true);
+                    aClearMark.SetMarkArea(rClear);
+                    pDocSh->GetDocFunc().DeleteContents(
+                            aClearMark, InsertDeleteFlags::ALL, true /*bRecord*/, true /*bApi*/);
+                }
+
+                if (pOrigDoc)
+                {
+                    // The check above settled whether to ask.
+                    ScViewFunc::PasteQuestionScope aConfirmed(*pTabViewShell);
                     pTabViewShell->PasteFromClip(nFlags, pOrigDoc.get(),
                             ScPasteFunc::NONE, true /*bSkipEmpty*/, false, false,
                             INS_NONE, InsertDeleteFlags::NONE, false /*bShowDialog*/);
@@ -377,6 +427,8 @@ void ScClipUtil::PasteFromClipboard( ScViewData& rViewData, ScTabViewShell* pTab
                 ScClipParam aTempParam(rClipParam);
                 pTempDoc->SetClipParam(aTempParam);
 
+                ScViewFunc::PasteQuestionScope aQuestion(
+                    *pTabViewShell, lcl_RetryPaste(*pTabViewShell, bShowDialog, xTransferable));
                 pTabViewShell->PasteFromClip( nFlags, pTempDoc.get(),
                         ScPasteFunc::NONE, true /*bSkipEmpty*/, false, false,
                         INS_NONE, InsertDeleteFlags::NONE,
@@ -385,6 +437,8 @@ void ScClipUtil::PasteFromClipboard( ScViewData& rViewData, ScTabViewShell* pTab
             else
             {
                 // Normal paste: no matrix issues.
+                ScViewFunc::PasteQuestionScope aQuestion(
+                    *pTabViewShell, lcl_RetryPaste(*pTabViewShell, bShowDialog, xTransferable));
                 pTabViewShell->PasteFromClip( nFlags, pClipDoc,
                         ScPasteFunc::NONE, false, false, false, INS_NONE, InsertDeleteFlags::NONE,
                         bShowDialog );

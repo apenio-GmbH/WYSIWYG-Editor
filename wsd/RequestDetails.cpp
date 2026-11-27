@@ -18,6 +18,7 @@
 
 #include "RequestDetails.hpp"
 
+#include <common/Anonymizer.hpp>
 #include <common/HexUtil.hpp>
 #include <common/Log.hpp>
 #include <common/Util.hpp>
@@ -84,8 +85,9 @@ std::map<std::string, std::string> getParams(const std::string& uri)
         // getQueryParameters() decodes the values. Compare with the URI.
         if (param.first == "WOPISrc" && uri.find(param.second) != std::string::npos)
         {
-            LOG_WRN("WOPISrc validation error: unencoded WOPISrc [" << param.second
-                                                                    << "] in URL: " << uri);
+            LOG_WRN("WOPISrc validation error: unencoded WOPISrc ["
+                    << Anonymizer::hideAuthorization(param.second)
+                    << "] in URL: " << Anonymizer::hideAuthorization(uri));
             if constexpr (Util::isDebugEnabled())
             {
                 throw std::runtime_error("WOPISrc must be URI-encoded");
@@ -437,7 +439,8 @@ std::string RequestDetails::getDocKey(const Poco::URI& uri)
 #endif
 
     std::string docKey = Uri::encode(newUri);
-    LOG_INF("DocKey from URI [" << uri.toString() << "] => [" << docKey << ']');
+    LOG_INF("DocKey from URI [" << Anonymizer::anonymizeUrl(uri.toString()) << "] => [" << docKey
+                                << ']');
     return docKey;
 }
 
