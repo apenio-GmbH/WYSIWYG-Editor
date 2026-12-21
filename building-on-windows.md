@@ -108,16 +108,20 @@ image creation steps:
 
 ```bash
 sudo apt install -y \
-  python3-polib libcap-dev libssl-dev npm libpam-dev libzstd-dev wget \
+  python3-polib libcap-dev libssl-dev libpam-dev libzstd-dev wget \
   git build-essential libtool libcap2-bin python3-lxml libpng-dev \
-  libgif-dev libcppunit-dev pkg-config fontconfig snapd chromium-browser
+  libgif-dev libcppunit-dev pkg-config fontconfig
 ```
 
-## Troubleshoot an outdated Node.js version
+Chromium is only needed to run the browser UI tests (`--enable-cypress`), which
+this build does not do, so it is not installed here.
 
-If a later build step fails because the installed Node.js version is too old,
-install Node Version Manager (nvm) and switch to the latest available LTS
-release. Skip the installation command if `nvm` is already installed.
+## Install Node.js 20 or newer
+
+The editor's `configure` requires Node.js 20 or newer and npm 9 or newer.
+Ubuntu 24.04's own `nodejs`/`npm` packages provide Node.js 18, which
+`configure` rejects, so install a current LTS release with Node Version Manager
+(nvm). Skip the installation command if `nvm` is already installed.
 
 ```bash
 wget -qO- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
@@ -128,8 +132,8 @@ nvm alias default 'lts/*'
 nvm use --lts
 ```
 
-Verify that the shell is using the updated versions before rerunning the
-failed build step:
+Verify that the shell is using the new versions (Node.js 20 or newer, npm 9 or
+newer):
 
 ```bash
 node --version
@@ -139,7 +143,8 @@ npm --version
 ## Clone the source repositories
 
 Clone the WYSIWYG-Editor repository and download the translation repository
-required by the engine build.
+required by the engine build. Without `engine/translations`, the engine
+ignores `--with-lang` and builds English only, with just a configure warning.
 
 ```bash
 git clone https://github.com/apenio-GmbH/WYSIWYG-Editor.git
@@ -185,6 +190,11 @@ cd ..
 
 ENVCFLAGSCXX="-fmacro-prefix-map=$(pwd)/=" make -j "$(nproc)"
 ```
+
+`--with-lokit-path` is optional: when it is omitted, `configure` uses
+`engine/include` of the in-tree engine. `--with-lo-path` is the path the engine
+is installed at inside the Docker image; it does not need to exist on the build
+machine.
 
 `ENVCFLAGSCXX` keeps the build location out of the binaries. `coolwsd` and the
 other server executables are compiled by the engine's gbuild with absolute
@@ -260,11 +270,29 @@ installed.
 
 The manual steps above are useful when diagnosing a build. The repository also
 contains `docker/from-source/build.sh`, which is the maintained automated
-equivalent and should be checked when the build process changes. Run it from
-the repository root:
+equivalent and should be checked when the build process changes. It needs the
+same prerequisites (packages, Node.js 20 or newer, Docker integration). Run it
+from the repository root:
 
 ```bash
 DOCKER_HUB_REPO=apenio/wysiwyg-editor \
 DOCKER_HUB_TAG=1.0 \
 docker/from-source/build.sh
 ```
+
+The script builds the same configuration as the manual steps (German engine
+resources, `--disable-about`, `ENVCFLAGSCXX`), with these differences:
+
+- It does not build your working copy. It clones the branch named by
+  `COLLABORA_ONLINE_BRANCH` (default `main`) from `COLLABORA_ONLINE_REPO`
+  (default `https://github.com/apenio-GmbH/WYSIWYG-Editor`) into
+  `docker/from-source/builddir/online`, so unpushed commits are not included.
+  On later runs it resets that clone (`git checkout -f`, `git clean -f -d`)
+  and pulls.
+- It clones the translations repository into that tree's `engine/translations`
+  itself.
+- `ENGINE_LANGS` selects the engine languages (default `de`; en-US is always
+  built), and `ONLINE_EXTRA_BUILD_OPTIONS` adds options to the editor's
+  `configure`.
+- With `NO_DOCKER_IMAGE=1` it prepares `docker/from-source/instdir` without
+  building the image.

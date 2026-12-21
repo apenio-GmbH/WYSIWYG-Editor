@@ -10,7 +10,8 @@
 # * COLLABORA_ONLINE_REPO - which git repo to clone the online monorepo from
 # * COLLABORA_ONLINE_BRANCH - which branch to build
 # * ENGINE_BUILD_TARGET - which make target to run for the engine (when building from source)
-# * ONLINE_EXTRA_BUILD_OPTIONS - extra build options for online
+# * ENGINE_LANGS - space-separated UI languages for the engine (default: "de"; en-US is always built)
+# * ONLINE_EXTRA_BUILD_OPTIONS - extra build options for online (appended after --disable-about)
 # * NO_DOCKER_IMAGE - if set, don't build the docker image itself, just do all the preps
 
 # Check env variables
@@ -40,6 +41,11 @@ if [ -z "$ENGINE_BUILD_TARGET" ]; then
   ENGINE_BUILD_TARGET=""
 fi;
 echo "Engine build target: '$ENGINE_BUILD_TARGET'"
+
+if [ -z "$ENGINE_LANGS" ]; then
+  ENGINE_LANGS="de"
+fi;
+echo "Engine languages: '$ENGINE_LANGS'"
 
 
 SRCDIR=$(realpath `dirname $0`)
@@ -79,21 +85,20 @@ fi
 
 ( cd online && git fetch --all && git checkout -f $COLLABORA_ONLINE_BRANCH && git clean -f -d && git pull -r ) || exit 1
 
-
-# brand repo
-if test ! -d online-branding ; then
-  git clone git@gitlab.collabora.com:productivity/online-branding.git online-branding || echo "Could not clone this proprietary repo"
-fi
-
-if test -d online-branding ; then
-  ( cd online-branding && git pull -r ) || exit 1
-fi
-
 ##### engine #####
 
 if [ -z "$ENGINE_ASSETS" ]; then
+  # The engine builds languages other than en-US only when the translations
+  # repo is checked out at engine/translations; otherwise it falls
+  # back to en-US with only a configure warning.
+  if test ! -d online/engine/translations ; then
+    git clone https://gerrit.collaboraoffice.com/translations online/engine/translations || exit 1
+  else
+    ( cd online/engine/translations && git pull -r ) || exit 1
+  fi
+
   # build engine from source
-  ( cd online/engine && ./autogen.sh --with-distro=CPLinux-LOKit --disable-epm --without-package-format --disable-symbols ) || exit 1
+  ( cd online/engine && ./autogen.sh --with-distro=CPLinux-LOKit --with-lang="$ENGINE_LANGS" --disable-epm --without-package-format --disable-symbols ) || exit 1
   ( cd online/engine && make $ENGINE_BUILD_TARGET ) || exit 1
 else
   # drop in prebuilt engine assets
@@ -108,20 +113,13 @@ cp -a online/engine/instdir "$INSTDIR"/opt/collaboraoffice
 
 # build
 ( cd online && ./autogen.sh ) || exit 1
-( cd online && ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-tests --with-lokit-path="$BUILDDIR"/online/engine/include --with-lo-path=/opt/collaboraoffice $ONLINE_EXTRA_BUILD_OPTIONS) || exit 1
-( cd online && make -j $(nproc)) || exit 1
+( cd online && ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-tests --with-lokit-path="$BUILDDIR"/online/engine/include --with-lo-path=/opt/collaboraoffice --disable-about $ONLINE_EXTRA_BUILD_OPTIONS) || exit 1
+# Strip the build location from __FILE__ so log lines show repo-relative paths
+# (wsd/FileServer.cpp:820) instead of the absolute build path.
+( cd online && ENVCFLAGSCXX="-fmacro-prefix-map=$(pwd)/=" make -j $(nproc)) || exit 1
 
 # copy stuff
 ( cd online && DESTDIR="$INSTDIR" make install ) || exit 1
-
-##### online branding #####
-if test -d online-branding ; then
-  if ! which sass &> /dev/null; then npm install -g sass; fi
-  cd online-branding
-  ./brand.sh $INSTDIR/opt/collaboraoffice $INSTDIR/usr/share/coolwsd/browser/dist CODE # CODE
-  ./brand.sh $INSTDIR/opt/collaboraoffice $INSTDIR/usr/share/coolwsd/browser/dist NC-theme-community # Nextcloud Office
-  cd ..
-fi
 
 # Create new docker image
 if [ -z "$NO_DOCKER_IMAGE" ]; then
