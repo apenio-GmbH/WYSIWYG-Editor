@@ -18,7 +18,7 @@ msgstr ""
 #. App name - 50 chars limit
 #: descriptions/google-play.html%2Bhtml.body.h3:5-1
 msgid "Collabora Office: LibreOffice, OpenOffice & more"
-msgstr "Collabora Office: LibreOffice, OpenOffice и друго"
+msgstr "WYSIWYG-Editor: LibreOffice, OpenOffice и друго"
 
 #. Short description - 80 chars limit
 #: descriptions/google-play.html%2Bhtml.body.p:9-1
@@ -37,10 +37,7 @@ msgid ""
 "and now it's on Android, enhancing your possibilities to work on mobile and "
 "for collaboration."
 msgstr ""
-"Collabora Office е уредувач на текст, табеларни пресметки и презентации "
-"заснован на LibreOffice, најпопуларниот пакет канцелариски програми со "
-"отворен код во светот, а сега е и на Android и ви дава повеќе можности за "
-"работа на мобилен и за соработка."
+"WYSIWYG-Editor е уредувач на текст, табеларни пресметки и презентации заснован на LibreOffice, најпопуларниот пакет канцелариски програми со отворен код во светот, а сега е и на Android и ви дава повеќе можности за работа на мобилен и за соработка."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:17-1

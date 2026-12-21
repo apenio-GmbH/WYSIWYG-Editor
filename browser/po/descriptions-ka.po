@@ -19,7 +19,7 @@ msgstr ""
 #. App name - 50 chars limit
 #: descriptions/google-play.html%2Bhtml.body.h3:5-1
 msgid "Collabora Office: LibreOffice, OpenOffice & more"
-msgstr "Collabora Office: LibreOffice, OpenOffice & სხვა"
+msgstr "WYSIWYG-Editor: LibreOffice, OpenOffice & სხვა"
 
 #. Short description - 80 chars limit
 #: descriptions/google-play.html%2Bhtml.body.p:9-1
@@ -38,10 +38,7 @@ msgid ""
 "and now it's on Android, enhancing your possibilities to work on mobile and "
 "for collaboration."
 msgstr ""
-"Collabora Office ტექსტური რედაქტორი, ელცხრილისა და პრეზენტაციის პროგრამაა, "
-"რომელიც დაფუძნებულია LibreOffice-ზე, მსოფლიოში ყველაზე პოპულარულ ღია კოდის "
-"მქონე საოფისე პაკეტზე. ახლა ის მუშაობს Android-ზეც, რითიც ზრდის თქვენს "
-"შესაძლებლობებს, იმუშაოთ მობილურზე."
+"WYSIWYG-Editor ტექსტური რედაქტორი, ელცხრილისა და პრეზენტაციის პროგრამაა, რომელიც დაფუძნებულია LibreOffice-ზე, მსოფლიოში ყველაზე პოპულარულ ღია კოდის მქონე საოფისე პაკეტზე. ახლა ის მუშაობს Android-ზეც, რითიც ზრდის თქვენს შესაძლებლობებს, იმუშაოთ მობილურზე."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:17-1
@@ -100,9 +97,7 @@ msgid ""
 "interface as Collabora Office for Web and Collabora Office for Desktop, so "
 "it reads and saves documents the same way."
 msgstr ""
-"Collabora Office for Android აგებულია იგივე წყაროთი და მომხმარებლის "
-"ინტერფეისით, რომლითაც Collabora Office for Web და Collabora Office for "
-"Desktop, ასე რომ, ის დოკუმენტებს იგივენაირად კითხულობს და წრეს."
+"WYSIWYG-Editor for Android აგებულია იგივე წყაროთი და მომხმარებლის ინტერფეისით, რომლითაც WYSIWYG-Editor for Web და WYSIWYG-Editor for Desktop, ასე რომ, ის დოკუმენტებს იგივენაირად კითხულობს და წრეს."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:48-1
