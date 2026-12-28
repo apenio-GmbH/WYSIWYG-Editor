@@ -4813,7 +4813,7 @@ msgstr ""
 #. Office.
 #: src/control/Control.LatestUpdates.tsx:463
 msgid ""
-"The familiar, powerful Collabora Online experience, now running locally on "
+"The familiar, powerful WYSIWYG-Editor experience, now running locally on "
 "Windows, macOS and Linux. ODF or DOCX, quick edits or deep dives: a clean, "
 "beautiful interface that helps you get work done without getting in the "
 "way. Check the [release notes] and learn all about the latest {0}."

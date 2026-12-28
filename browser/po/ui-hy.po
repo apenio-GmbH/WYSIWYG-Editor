@@ -4884,12 +4884,12 @@ msgstr "Նույն տեսքը։ Նույն կոդը։ Ձեր նիշքերը, ձ�
 #. Office.
 #: src/control/Control.LatestUpdates.tsx:463
 msgid ""
-"The familiar, powerful Collabora Online experience, now running locally on "
+"The familiar, powerful WYSIWYG-Editor experience, now running locally on "
 "Windows, macOS and Linux. ODF or DOCX, quick edits or deep dives: a clean, "
 "beautiful interface that helps you get work done without getting in the "
 "way. Check the [release notes] and learn all about the latest {0}."
 msgstr ""
-"Collabora Online-ի ծանոթ և հզոր հնարավորություններն այժմ հասանելի են տեղային "
+"WYSIWYG-Editor-ի ծանոթ և հզոր հնարավորություններն այժմ հասանելի են տեղային "
 "ռեժիմով՝ Windows, macOS և Linux համակարգերում։ Անկախ նրանից՝ գործ ունեք ODF "
 "կամ DOCX նիշքերի հետ, կատարում եք արագ խմբագրումներ, թե խորացված աշխատանք՝ "
 "մաքուր և գեղեցիկ միջերեսը թույլ կտա արդյունավետ աշխատել՝ առանց ավելորդ "

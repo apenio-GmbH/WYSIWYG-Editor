@@ -460,7 +460,7 @@ namespace cool {
           text: _(
             // TRANSLATORS: The words in square brackets are a link. Keep the brackets around
             // the translated words. {0} is the name of the product, such as Collabora Office.
-            'The familiar, powerful Collabora Online experience, now running locally on Windows, macOS and Linux. ODF or DOCX, quick edits or deep dives: a clean, beautiful interface that helps you get work done without getting in the way. Check the [release notes] and learn all about the latest {0}.',
+            'The familiar, powerful WYSIWYG-Editor experience, now running locally on Windows, macOS and Linux. ODF or DOCX, quick edits or deep dives: a clean, beautiful interface that helps you get work done without getting in the way. Check the [release notes] and learn all about the latest {0}.',
           ).replace('{0}', product),
           links: [LatestUpdates.releaseNotesUrl('collabora-office')],
         },
