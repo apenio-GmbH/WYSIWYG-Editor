@@ -614,11 +614,11 @@ window.L.Map.WOPI = window.L.Handler.extend({
 					return;
 				}
 			}
-			this._map.sendUnoCommand('.uno:SidebarDeck.PropertyDeck');
+			this._map.uiManager.showSidebar();
 			return;
 		}
 		else if (msg.MessageId === 'Hide_Sidebar') {
-			this._map.sendUnoCommand('.uno:SidebarHide');
+			this._map.uiManager.hideSidebar();
 			return;
 		}
 		else if (msg.MessageId === 'Show_Menu_Item' || msg.MessageId === 'Hide_Menu_Item') {

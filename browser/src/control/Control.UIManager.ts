@@ -2588,6 +2588,57 @@ class UIManager extends window.L.Control {
 	}
 
 	/**
+	 * Shows the sidebar on the properties deck, as the integrator asked for.
+	 *
+	 * The request usually comes as soon as the document has loaded, before
+	 * initializeSidebar brings the sidebar to its stored state. The stored state is
+	 * set first, or a sidebar hidden in the last session would be hidden again.
+	 */
+	showSidebar(): void {
+		const deckCommand = '.uno:SidebarDeck.PropertyDeck';
+		const sidebar = this.map.sidebar;
+
+		// The sidebar control is present only on desktop and tablet.
+		if (!sidebar) {
+			this.map.sendUnoCommand(deckCommand);
+			return;
+		}
+
+		this.setDocTypePref('ShowSidebar', true);
+		sidebar.updateSidebarPrefs('PropertyDeck');
+
+		if (sidebar.isVisible()) {
+			// The engine toggles a deck, so the command would close the deck that is shown.
+			const activeDeckId = sidebar.deckState.activeDeckId;
+			if (activeDeckId === 'PropertyDeck') return;
+
+			// The dock is open but the engine has not filled it yet, and may be about to.
+			if (activeDeckId === null) {
+				sidebar.setupTargetDeck(deckCommand);
+				this.map.sendUnoCommand('.uno:SidebarShow');
+				return;
+			}
+		}
+
+		this.map.sendUnoCommand(deckCommand);
+	}
+
+	/**
+	 * Hides the sidebar, as the integrator asked for. The stored state is set for the
+	 * same reason as in showSidebar.
+	 */
+	hideSidebar(): void {
+		this.setDocTypePref('ShowSidebar', false);
+
+		// The dock can be open before the engine has a sidebar to close and report.
+		if (this.map.sidebar && this.map.sidebar.isVisible())
+			this.map.sidebar.closeSidebar();
+
+		// Not through sendUnoCommand, which first shows a sidebar that is closed.
+		app.socket.sendMessage('uno .uno:SidebarHide');
+	}
+
+	/**
 	 * Hides the status bar.
 	 * @param firstStart - Optional flag indicating if this is the initial call.
 	 */

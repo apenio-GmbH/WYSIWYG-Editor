@@ -235,4 +235,131 @@ describe('UIManager', function () {
 			nodeassert.strictEqual(manager.getPresentView(), PresentView.FullScreen);
 		});
 	});
+
+	describe('the sidebar an integrator shows or hides', function () {
+		const deckCommand = '.uno:SidebarDeck.PropertyDeck';
+		const realPrefs = window.prefs;
+		const realSocket = app.socket;
+		const realMode = window.mode;
+		let stored: { [name: string]: any };
+		let sent: string[];
+
+		beforeEach(function () {
+			stored = {};
+			sent = [];
+			window.prefs = {
+				set: (name: string, value: any) => (stored[name] = value),
+				setMultiple: (values: any) => Object.assign(stored, values),
+				getBoolean: (name: string, fallback?: boolean) =>
+					name in stored ? String(stored[name]) === 'true' : !!fallback,
+			} as any;
+			window.mode = {
+				desktopView: () => true,
+				isInteractivePreview: () => false,
+			} as any;
+			app.socket = {
+				sendMessage: (message: string) => sent.push(message),
+			} as any;
+		});
+
+		afterEach(function () {
+			window.prefs = realPrefs;
+			window.mode = realMode;
+			app.socket = realSocket;
+		});
+
+		// A manager on a text document with the given sidebar. What goes through
+		// sendUnoCommand is marked, as that call does more than send the command.
+		function managerWith(visible: boolean, activeDeckId: string | null): any {
+			const manager: any = new UIManager();
+			const sidebar = {
+				deckState: { activeDeckId },
+				target: null as string | null,
+				isVisible: () => visible,
+				closeSidebar: () => (visible = false),
+				setupTargetDeck(command: string) {
+					this.target = command;
+				},
+				setAsInitialized() {},
+				updateSidebarPrefs(deck: string) {
+					manager.setDocTypeMultiplePrefs({
+						PropertyDeck: String(deck === 'PropertyDeck'),
+						StyleListDeck: String(deck === 'StyleListDeck'),
+					});
+				},
+			};
+			manager.map = {
+				getDocType: () => 'text',
+				sendUnoCommand: (command: string) => sent.push('map ' + command),
+				sidebar,
+			};
+			manager.initializeAIAssistant = () => {};
+			return manager;
+		}
+
+		it('stays shown when the document finishes loading after a session that hid it', function () {
+			stored['text.ShowSidebar'] = false;
+			const manager = managerWith(false, null);
+
+			manager.showSidebar();
+			nodeassert.deepStrictEqual(sent, ['map ' + deckCommand]);
+
+			sent = [];
+			manager.initializeSidebar();
+			nodeassert.deepStrictEqual(sent, ['uno .uno:SidebarShow']);
+		});
+
+		it('opens on the properties deck after a session that left another deck open', function () {
+			stored['text.PropertyDeck'] = 'false';
+			stored['text.StyleListDeck'] = 'true';
+			const manager = managerWith(false, null);
+
+			manager.showSidebar();
+			sent = [];
+			manager.initializeSidebar();
+
+			nodeassert.deepStrictEqual(sent, ['uno .uno:SidebarShow']);
+		});
+
+		it('is not toggled away when it is shown already', function () {
+			managerWith(true, 'PropertyDeck').showSidebar();
+
+			nodeassert.deepStrictEqual(sent, []);
+		});
+
+		it('is shown without the toggling command while the open dock is still empty', function () {
+			const manager = managerWith(true, null);
+
+			manager.showSidebar();
+
+			nodeassert.deepStrictEqual(sent, ['map .uno:SidebarShow']);
+			nodeassert.strictEqual(manager.map.sidebar.target, deckCommand);
+		});
+
+		it('switches to the properties deck from another deck', function () {
+			managerWith(true, 'StyleListDeck').showSidebar();
+
+			nodeassert.deepStrictEqual(sent, ['map ' + deckCommand]);
+		});
+
+		it('stays hidden when the document finishes loading after a session that showed it', function () {
+			stored['text.ShowSidebar'] = true;
+			const manager = managerWith(true, null);
+
+			manager.hideSidebar();
+			manager.initializeSidebar();
+
+			nodeassert.strictEqual(manager.map.sidebar.isVisible(), false);
+			nodeassert.deepStrictEqual(sent, [
+				'uno .uno:SidebarHide',
+				'uno .uno:SidebarHide',
+			]);
+		});
+
+		it('is not shown first when it is hidden already', function () {
+			managerWith(false, null).hideSidebar();
+
+			nodeassert.deepStrictEqual(sent, ['uno .uno:SidebarHide']);
+		});
+	});
 });
